@@ -52,6 +52,23 @@ button, input, textarea, a, summary { outline-offset: 4px; }
 :focus-visible { outline: 2px solid #267467; }
 h1, h2, h3, p, dl, dd, ol, ul, blockquote { margin: 0; }
 .hidden { display: none !important; }
+.file-only { display:none !important; }
+html[data-file-preview] .file-only { display:inline-flex !important; }
+html[data-file-preview] .hosted-only { display:none !important; }
+.hero-case-actions { display:flex; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px 14px; }
+.append-preview { width:min(32rem,calc(100% - 28px)); max-height:calc(100% - 32px); margin:auto; padding:0; overflow-y:auto; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:20px; box-shadow:0 18px 65px #163e4730; }
+.append-preview::backdrop { background:rgba(20,42,50,.38); }
+.append-content { padding:2px 22px 20px; }
+.append-scope { color:var(--muted); font-size:13px; margin-bottom:16px; }
+.append-stages { display:flex; gap:5px; padding:0; list-style:none; margin:0 0 16px; }
+.append-stages li { flex:1; border-top:3px solid var(--line); padding-top:7px; color:var(--muted); font-size:13px; }
+.append-stages li[aria-current="step"] { border-color:var(--primary); color:var(--primary); font-weight:700; }
+.append-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:12px; background:var(--surface-alt); border-radius:12px; }
+.append-stats dt { font-size:12px; color:var(--secondary); }
+.append-stats dd { font:600 22px/1.45 var(--sans); }
+.append-copy { margin-top:14px; }
+.append-copy h3 { font-size:16px; margin-bottom:4px; }
+.append-copy p { color:var(--secondary); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; border: 0; }
 /* The recovery workspace pairs its files with the live audit readout. */
 .history-panel { margin-top:18px; scroll-margin-top:18px; }
@@ -569,7 +586,7 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
       <nav class="header-actions" aria-label="工作台操作">
         <button type="button" class="btn btn-plain" onclick="runDemoMode()" aria-label="⚡ 免 Key 体验 Demo" title="回放 AI 就业文献包的分析过程与结果"><svg class="icon demo-icon" aria-hidden="true"><use href="#i-play"/></svg><span><span class="demo-extra">免 Key </span>体验 Demo</span></button>
         <span class="nav-rule" aria-hidden="true"></span>
-        <button type="button" id="headerConfig" class="btn header-config" onclick="openConfigModal()" aria-haspopup="dialog" aria-controls="configModal"><svg class="icon " aria-hidden="true"><use href="#i-settings"/></svg>模型配置<span id="apiStatusLabel">未配置</span></button>
+        <button type="button" id="headerConfig" class="btn header-config hosted-only" onclick="openConfigModal()" aria-haspopup="dialog" aria-controls="configModal"><svg class="icon " aria-hidden="true"><use href="#i-settings"/></svg>模型配置<span id="apiStatusLabel">未配置</span></button>
         <button type="button" class="btn btn-icon" onclick="resetAll()" aria-label="重置工作台" title="重置工作台"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg></button>
       </nav>
     </div>
@@ -580,7 +597,13 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
       <div class="hero">
         <div class="hero-copy">
           <h1 id="workspaceTitle" tabindex="-1">研究缺口工作台</h1>
-          <p>上传一组相关论文，获得带原页引文与反证依据的研究选题。</p>
+          <p class="hosted-only">上传一组相关论文，获得带原页引文与反证依据的研究选题。</p>
+          <p class="file-only">直接回放 AI 就业文献案例，查看证据并导出报告。上传新文献和查看已保存的分析请进入网页版。</p>
+          <div class="hero-case-actions">
+            <button type="button" id="filePlay" class="btn btn-primary file-only">播放案例</button>
+            <a class="btn file-only" id="fileWorkspaceLink" href="https://joeyliii.github.io/GapMiner/">打开网页版</a>
+            <button type="button" class="text-btn" data-append-preview aria-haspopup="dialog" aria-controls="appendPreview">追加文献 · 功能预览 →</button>
+          </div>
         </div>
       </div>
       <ol class="stepper" aria-label="分析流程">
@@ -594,13 +617,14 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
     <div id="globalErrorBanner" class="alert-banner alert-error hidden" role="alert">
       <span id="globalErrorText"></span>
       <div class="button-row">
-        <button type="button" class="btn btn-sm" onclick="openConfigModal()">模型配置</button>
+        <button type="button" class="btn btn-sm" id="errorModelConfig" onclick="openConfigModal()">模型配置</button>
+        <button type="button" class="btn btn-sm hidden" id="retryDemo">重试演示</button>
         <button type="button" class="btn btn-sm btn-plain" onclick="hideError()">关闭</button>
       </div>
     </div>
 
     <section id="view-input" aria-label="分析输入">
-      <div class="input-grid">
+      <div class="input-grid hosted-only">
         <section class="card glass-card input-card">
           <div class="section-heading">
             <div class="with-icon"><svg class="icon " aria-hidden="true"><use href="#i-book"/></svg><h2 class="card-title">上传文献</h2></div><span class="meta">PDF / ZIP</span>
@@ -630,11 +654,11 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
         </section>
       </div>
 
-      <div class="run-bar glass-bar">
+      <div class="run-bar glass-bar hosted-only">
         <div class="ready-hint"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-file"/></svg><span id="readyHint" role="status">请先添加文献</span></div>
         <button type="button" class="btn btn-primary run-button" id="btnStart" onclick="startLiveAnalysis()" disabled aria-label="开始真实分析">开始真实分析<svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
-      <details id="resume-report" class="card glass-card resume-report">
+      <details id="resume-report" class="card glass-card resume-report hosted-only">
         <summary><span class="restore-mark"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></span>从旧报告继续核查<svg class="icon icon-sm restore-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></summary>
         <div class="restore-layout">
           <form id="resumeForm" class="restore-fields" novalidate>
@@ -668,7 +692,7 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
           </section>
         </div>
       </details>
-      <details class="card glass-card history-panel" id="analysisHistory">
+      <details class="card glass-card history-panel hosted-only" id="analysisHistory">
         <summary class="history-head" id="historyToggle">
           <span class="restore-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
           <span class="history-caption"><strong>已保存的分析</strong><span class="history-hint" id="historyHint" aria-live="polite">正在读取此浏览器中的记录…</span></span>
@@ -740,7 +764,7 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
       <div class="view-heading">
         <div><h1 id="resultsTitle" tabindex="-1">选题与证据</h1><p id="resultsFocus"></p></div>
         <div class="button-row">
-          <button type="button" class="btn" onclick="editResultInputs()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-back"/></svg>返回修改输入</button>
+          <button type="button" class="btn" onclick="editResultInputs()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-back"/></svg><span class="hosted-only">返回修改输入</span><span class="file-only">返回案例首页</span></button>
           <button type="button" class="btn btn-primary" onclick="exportMarkdown()"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-export"/></svg>导出 Markdown 报告</button>
         </div>
       </div>
@@ -758,7 +782,8 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
         <p id="caseScope"></p>
         <details id="caseMethod"><summary>查看分析过程与选题依据</summary><ol id="caseSteps"></ol></details>
         <details id="caseMaterials"><summary id="caseMaterialsLabel">查看文献清单</summary><ul id="caseFileList"></ul></details>
-        <div class="case-original"><button type="button" class="btn btn-sm" id="demoRelink">关联案例 ZIP，查看引用原页</button><span id="demoRelinkStatus" role="status"></span></div>
+        <button type="button" class="text-btn" data-append-preview aria-haspopup="dialog" aria-controls="appendPreview">追加文献 · 功能预览 →</button>
+        <div class="case-original hosted-only"><button type="button" class="btn btn-sm" id="demoRelink">关联案例 ZIP，查看引用原页</button><span id="demoRelinkStatus" role="status"></span></div>
       </section>
       <section class="ocr-summary hidden" id="restoredScope" aria-label="本次恢复范围">
         <div class="with-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-book"/></svg><strong>本次恢复范围</strong></div>
@@ -809,7 +834,7 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
       <div id="evidenceContainer" class="hidden"><div class="evidence-grid" id="evidenceGrid"></div></div>
     </section>
   </main>
-  <footer class="site-footer"><span>报告保存在此浏览器。分析所需摘录与启用 OCR 的采样页会发送至你配置的模型。</span><a hidden id="pagesRepoLink" rel="noopener" target="_blank">项目源码</a></footer>
+  <footer class="site-footer"><span class="hosted-only">报告保存在此浏览器。分析所需摘录与启用 OCR 的采样页会发送至你配置的模型。</span><span class="file-only">本地案例 · 可离线播放</span><a hidden id="pagesRepoLink" rel="noopener" target="_blank">项目源码</a></footer>
 
   <div class="drawer-backdrop hidden" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-describedby="drawerSubtitle">
@@ -840,12 +865,29 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
       <div class="modal-footer"><button type="button" class="btn btn-danger-text" onclick="clearApiConfig()">清空 Key</button><button type="button" class="btn" onclick="closeConfigModal()">取消</button><button type="button" class="btn btn-primary" onclick="saveApiConfig()">保存配置</button></div>
     </div>
   </div>
+  <dialog id="appendPreview" class="append-preview" aria-labelledby="appendTitle" aria-describedby="appendScope">
+    <div class="modal-header"><h2 id="appendTitle">给已有文献组追加一篇</h2><button type="button" class="btn btn-icon" id="closeAppend" aria-label="关闭功能预览"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="append-content">
+      <p id="appendScope" class="append-scope">功能预览使用模拟论文。当前真实分析按整批提交。</p>
+      <ol class="append-stages" aria-label="预览步骤"><li>已有文献</li><li>追加一篇</li><li>更新选题</li></ol>
+      <dl class="append-stats">
+        <div><dt>组内文献</dt><dd id="appendTotal"></dd></div>
+        <div><dt>可复用旧卡</dt><dd id="appendCards"></dd></div>
+        <div><dt>本次新增</dt><dd id="appendAdded"></dd></div>
+      </dl>
+      <div class="append-copy" aria-live="polite" aria-atomic="true"><h3 id="appendHeading"></h3><p id="appendText"></p></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-primary" id="nextAppend" autofocus>演示追加 1 篇</button></div>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
+  <script type="application/json" id="embeddedDemo">{"history_id":null,"saved_at":null,"history_reused":false,"history_save_warning":null,"source_uploads":[{"name":"AI就业文献PDF.zip","size":161875220,"sha256":"6f89acc67cbb998a347e537ef3dd1f07fa6704509e33eab05bee93b0e4913d19"}],"mode":"demo","idea":"AI 会怎样改变劳动者进入岗位的机会，以及入职后的工资、工时和职业流动？","total_files":58,"document_names":["A1_郑世林等_生成式人工智能如何影响中国劳动力薪资.pdf","A2_李晓宇叶初升_人工智能的新测度方法及其应用.pdf","A3_李静等_智能化转型技能适配与就业结构分化.pdf","A7_陈瑛等_人工智能如何驱动劳动力再配置.pdf","A8_李力行莫怡青_数字技术演进与就业的性别差异.pdf","A9_蔡昉_引领人工智能创造更多更高质量就业.pdf","B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf","B3_龙莹赵浩然_人工智能技术对制造业就业的影响.pdf","B4_李小瑛谭宗佳_人工智能如何重塑劳动力的经验价值.pdf","N01_机器人和人工智能对就业的影响及趋势_2019.pdf","N02_人工智能发展对中国制造业就业的影响_2023.pdf","N03_生成式人工智能技术如何影响专业型工作_软件工程_2024.pdf","N04_供应链视角下人工智能的溢出效应与就业布局重构_2025.pdf","N05_人工智能企业市场势力与劳动收入份额_2025.pdf","N06_积极应对人工智能的就业冲击_2025.pdf","N07_数据要素生成式人工智能与居民就业_2025.pdf","N08_人工智能对女性性别角色观念的影响_2026.pdf","N09_人工智能发展如何影响劳动技能溢价_2026.pdf","N10_工业机器人与结构性就业变化：职业和任务的视角_2025.pdf","N11_机器人应用、人机适配与工资效应_2024.pdf","N12_机器人应用、企业规模分化与劳动收入份额_2024.pdf","N13_劳动保护、特定技能依赖与工业机器人兴起_2023.pdf","N14_人机之间：机器人兴起对中国劳动者收入的影响_2023.pdf","N15_最低工资、机器人使用与企业退出_2023.pdf","N16_自动化的制造业劳动收入份额效应——基于行业内结构变化视角_2026.pdf","N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf","N18_工业智能化与收入分配格局演变：经济发展机遇背后的分配失衡隐忧_2026.pdf","N19_企业智能化转型、内生技术创新与技能溢价_2025.pdf","N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf","N21_自动化能否导致企业生产率增长与分化——基于工作任务的差异替代视角_2024.pdf","N22_工业机器人应用、超级明星企业与劳动收入份额变动_2024.pdf","N23_人才引进政策、劳动力优化配置与制造业智能化_2024.pdf","N24_人工智能、岗位结构变迁与服务型制造_2024.pdf","N25_人工智能发展、干中学效应与技能溢价——基于内生技术进步模型的分析_2024.pdf","N26_人工智能、技能剥离与企业收入差距_2026.pdf","N27_数字技术如何缩小农户内部收入差距_2025.pdf","N28_工业机器人的应用如何影响劳动时长_2025.pdf","N29_智能制造与劳动者健康——基于个体微观数据的考察_2025.pdf","N30_机器人应用对就业转移的影响_2025.pdf","N31_人工智能技术能提高企业ESG表现吗_2025.pdf","N32_人工智能、劳动力任务类型与城市规模工资溢价_2023.pdf","N33_自动化技术应用与企业人力资本结构——基于供应链视角_2023.pdf","N34_国内外工业机器人应用对制造业就业的影响分析_2023.pdf","N35_机器人应用与区域劳动力市场：基于动态面板模型的研究_2023.pdf","N36_机器人使用如何塑造劳动力市场的性别差异——基于职业任务属性转变_2025.pdf","N37_智能制造、职业教育与劳动力技能结构升级_2025.pdf","N38_机器人应用、职业伤害减少与生命健康收益_2024.pdf","W01_Brynjolfsson等_Canaries_in_the_Coal_Mine_2025.pdf","W02_Brynjolfsson等_Canaries_2025年12月修订版.pdf","W03_HumlumVestergaard_NBER33777_StillWaters_2026.pdf","W04_delRioChanona等_AI_and_Jobs综述_ILO_arXiv2025.pdf","W05_HumlumVestergaard_BFI工作论文早期版_2025.pdf","W06_Acemoglu_The_Simple_Macroeconomics_of_AI_NBER32487_2024.pdf","W07_AcemogluRestrepo_The_Wrong_Kind_of_AI_NBER25682_2019.pdf","W08_Acemoglu等_AI_and_Jobs_Evidence_from_Online_Vacancies_NBER28257_2020.pdf","W09_Gmyrek等_Disruption_without_Dividend_世界银行PRWP11328_2026.pdf","W10_ILO_Gmyrek等_生成式AI与就业_ refined全球暴露指数_WP140_2025.pdf","W11_ILO_Gmyrek等_生成式AI与就业全球分析_WP96_2023.pdf"],"document_sources":[{"file_name":"A1_郑世林等_生成式人工智能如何影响中国劳动力薪资.pdf","upload_index":0,"member_indices":[92]},{"file_name":"A2_李晓宇叶初升_人工智能的新测度方法及其应用.pdf","upload_index":0,"member_indices":[2]},{"file_name":"A3_李静等_智能化转型技能适配与就业结构分化.pdf","upload_index":0,"member_indices":[106]},{"file_name":"A7_陈瑛等_人工智能如何驱动劳动力再配置.pdf","upload_index":0,"member_indices":[74]},{"file_name":"A8_李力行莫怡青_数字技术演进与就业的性别差异.pdf","upload_index":0,"member_indices":[24]},{"file_name":"A9_蔡昉_引领人工智能创造更多更高质量就业.pdf","upload_index":0,"member_indices":[22]},{"file_name":"B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf","upload_index":0,"member_indices":[70]},{"file_name":"B3_龙莹赵浩然_人工智能技术对制造业就业的影响.pdf","upload_index":0,"member_indices":[32]},{"file_name":"B4_李小瑛谭宗佳_人工智能如何重塑劳动力的经验价值.pdf","upload_index":0,"member_indices":[58]},{"file_name":"N01_机器人和人工智能对就业的影响及趋势_2019.pdf","upload_index":0,"member_indices":[86]},{"file_name":"N02_人工智能发展对中国制造业就业的影响_2023.pdf","upload_index":0,"member_indices":[16]},{"file_name":"N03_生成式人工智能技术如何影响专业型工作_软件工程_2024.pdf","upload_index":0,"member_indices":[114]},{"file_name":"N04_供应链视角下人工智能的溢出效应与就业布局重构_2025.pdf","upload_index":0,"member_indices":[46]},{"file_name":"N05_人工智能企业市场势力与劳动收入份额_2025.pdf","upload_index":0,"member_indices":[26]},{"file_name":"N06_积极应对人工智能的就业冲击_2025.pdf","upload_index":0,"member_indices":[60]},{"file_name":"N07_数据要素生成式人工智能与居民就业_2025.pdf","upload_index":0,"member_indices":[72]},{"file_name":"N08_人工智能对女性性别角色观念的影响_2026.pdf","upload_index":0,"member_indices":[34]},{"file_name":"N09_人工智能发展如何影响劳动技能溢价_2026.pdf","upload_index":0,"member_indices":[42]},{"file_name":"N10_工业机器人与结构性就业变化：职业和任务的视角_2025.pdf","upload_index":0,"member_indices":[68]},{"file_name":"N11_机器人应用、人机适配与工资效应_2024.pdf","upload_index":0,"member_indices":[62]},{"file_name":"N12_机器人应用、企业规模分化与劳动收入份额_2024.pdf","upload_index":0,"member_indices":[112]},{"file_name":"N13_劳动保护、特定技能依赖与工业机器人兴起_2023.pdf","upload_index":0,"member_indices":[102]},{"file_name":"N14_人机之间：机器人兴起对中国劳动者收入的影响_2023.pdf","upload_index":0,"member_indices":[50]},{"file_name":"N15_最低工资、机器人使用与企业退出_2023.pdf","upload_index":0,"member_indices":[96]},{"file_name":"N16_自动化的制造业劳动收入份额效应——基于行业内结构变化视角_2026.pdf","upload_index":0,"member_indices":[88]},{"file_name":"N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf","upload_index":0,"member_indices":[20]},{"file_name":"N18_工业智能化与收入分配格局演变：经济发展机遇背后的分配失衡隐忧_2026.pdf","upload_index":0,"member_indices":[118]},{"file_name":"N19_企业智能化转型、内生技术创新与技能溢价_2025.pdf","upload_index":0,"member_indices":[80]},{"file_name":"N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf","upload_index":0,"member_indices":[10]},{"file_name":"N21_自动化能否导致企业生产率增长与分化——基于工作任务的差异替代视角_2024.pdf","upload_index":0,"member_indices":[14]},{"file_name":"N22_工业机器人应用、超级明星企业与劳动收入份额变动_2024.pdf","upload_index":0,"member_indices":[84]},{"file_name":"N23_人才引进政策、劳动力优化配置与制造业智能化_2024.pdf","upload_index":0,"member_indices":[94]},{"file_name":"N24_人工智能、岗位结构变迁与服务型制造_2024.pdf","upload_index":0,"member_indices":[82]},{"file_name":"N25_人工智能发展、干中学效应与技能溢价——基于内生技术进步模型的分析_2024.pdf","upload_index":0,"member_indices":[98]},{"file_name":"N26_人工智能、技能剥离与企业收入差距_2026.pdf","upload_index":0,"member_indices":[28]},{"file_name":"N27_数字技术如何缩小农户内部收入差距_2025.pdf","upload_index":0,"member_indices":[56]},{"file_name":"N28_工业机器人的应用如何影响劳动时长_2025.pdf","upload_index":0,"member_indices":[8]},{"file_name":"N29_智能制造与劳动者健康——基于个体微观数据的考察_2025.pdf","upload_index":0,"member_indices":[110]},{"file_name":"N30_机器人应用对就业转移的影响_2025.pdf","upload_index":0,"member_indices":[6]},{"file_name":"N31_人工智能技术能提高企业ESG表现吗_2025.pdf","upload_index":0,"member_indices":[40]},{"file_name":"N32_人工智能、劳动力任务类型与城市规模工资溢价_2023.pdf","upload_index":0,"member_indices":[12]},{"file_name":"N33_自动化技术应用与企业人力资本结构——基于供应链视角_2023.pdf","upload_index":0,"member_indices":[108]},{"file_name":"N34_国内外工业机器人应用对制造业就业的影响分析_2023.pdf","upload_index":0,"member_indices":[64]},{"file_name":"N35_机器人应用与区域劳动力市场：基于动态面板模型的研究_2023.pdf","upload_index":0,"member_indices":[52]},{"file_name":"N36_机器人使用如何塑造劳动力市场的性别差异——基于职业任务属性转变_2025.pdf","upload_index":0,"member_indices":[104]},{"file_name":"N37_智能制造、职业教育与劳动力技能结构升级_2025.pdf","upload_index":0,"member_indices":[54]},{"file_name":"N38_机器人应用、职业伤害减少与生命健康收益_2024.pdf","upload_index":0,"member_indices":[116]},{"file_name":"W01_Brynjolfsson等_Canaries_in_the_Coal_Mine_2025.pdf","upload_index":0,"member_indices":[4]},{"file_name":"W02_Brynjolfsson等_Canaries_2025年12月修订版.pdf","upload_index":0,"member_indices":[78]},{"file_name":"W03_HumlumVestergaard_NBER33777_StillWaters_2026.pdf","upload_index":0,"member_indices":[36]},{"file_name":"W04_delRioChanona等_AI_and_Jobs综述_ILO_arXiv2025.pdf","upload_index":0,"member_indices":[90]},{"file_name":"W05_HumlumVestergaard_BFI工作论文早期版_2025.pdf","upload_index":0,"member_indices":[44]},{"file_name":"W06_Acemoglu_The_Simple_Macroeconomics_of_AI_NBER32487_2024.pdf","upload_index":0,"member_indices":[76]},{"file_name":"W07_AcemogluRestrepo_The_Wrong_Kind_of_AI_NBER25682_2019.pdf","upload_index":0,"member_indices":[30]},{"file_name":"W08_Acemoglu等_AI_and_Jobs_Evidence_from_Online_Vacancies_NBER28257_2020.pdf","upload_index":0,"member_indices":[66]},{"file_name":"W09_Gmyrek等_Disruption_without_Dividend_世界银行PRWP11328_2026.pdf","upload_index":0,"member_indices":[38]},{"file_name":"W10_ILO_Gmyrek等_生成式AI与就业_ refined全球暴露指数_WP140_2025.pdf","upload_index":0,"member_indices":[48]},{"file_name":"W11_ILO_Gmyrek等_生成式AI与就业全球分析_WP96_2023.pdf","upload_index":0,"member_indices":[100]}],"reduction":null,"restore_coverage":null,"valid_files":58,"skipped_files":[],"processing_warnings":[],"file_parse_methods":{"A1_郑世林等_生成式人工智能如何影响中国劳动力薪资.pdf":"text","A2_李晓宇叶初升_人工智能的新测度方法及其应用.pdf":"text","A3_李静等_智能化转型技能适配与就业结构分化.pdf":"text","A7_陈瑛等_人工智能如何驱动劳动力再配置.pdf":"text","A8_李力行莫怡青_数字技术演进与就业的性别差异.pdf":"text","A9_蔡昉_引领人工智能创造更多更高质量就业.pdf":"text","B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf":"text","B3_龙莹赵浩然_人工智能技术对制造业就业的影响.pdf":"text","B4_李小瑛谭宗佳_人工智能如何重塑劳动力的经验价值.pdf":"text","N01_机器人和人工智能对就业的影响及趋势_2019.pdf":"ocr","N02_人工智能发展对中国制造业就业的影响_2023.pdf":"text","N03_生成式人工智能技术如何影响专业型工作_软件工程_2024.pdf":"text","N04_供应链视角下人工智能的溢出效应与就业布局重构_2025.pdf":"text","N05_人工智能企业市场势力与劳动收入份额_2025.pdf":"text","N06_积极应对人工智能的就业冲击_2025.pdf":"text","N07_数据要素生成式人工智能与居民就业_2025.pdf":"text","N08_人工智能对女性性别角色观念的影响_2026.pdf":"text","N09_人工智能发展如何影响劳动技能溢价_2026.pdf":"text","N10_工业机器人与结构性就业变化：职业和任务的视角_2025.pdf":"text","N11_机器人应用、人机适配与工资效应_2024.pdf":"text","N12_机器人应用、企业规模分化与劳动收入份额_2024.pdf":"text","N13_劳动保护、特定技能依赖与工业机器人兴起_2023.pdf":"text","N14_人机之间：机器人兴起对中国劳动者收入的影响_2023.pdf":"text","N15_最低工资、机器人使用与企业退出_2023.pdf":"text","N16_自动化的制造业劳动收入份额效应——基于行业内结构变化视角_2026.pdf":"text","N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf":"ocr","N18_工业智能化与收入分配格局演变：经济发展机遇背后的分配失衡隐忧_2026.pdf":"text","N19_企业智能化转型、内生技术创新与技能溢价_2025.pdf":"ocr","N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf":"ocr","N21_自动化能否导致企业生产率增长与分化——基于工作任务的差异替代视角_2024.pdf":"ocr","N22_工业机器人应用、超级明星企业与劳动收入份额变动_2024.pdf":"ocr","N23_人才引进政策、劳动力优化配置与制造业智能化_2024.pdf":"ocr","N24_人工智能、岗位结构变迁与服务型制造_2024.pdf":"ocr","N25_人工智能发展、干中学效应与技能溢价——基于内生技术进步模型的分析_2024.pdf":"ocr","N26_人工智能、技能剥离与企业收入差距_2026.pdf":"text","N27_数字技术如何缩小农户内部收入差距_2025.pdf":"text","N28_工业机器人的应用如何影响劳动时长_2025.pdf":"text","N29_智能制造与劳动者健康——基于个体微观数据的考察_2025.pdf":"text","N30_机器人应用对就业转移的影响_2025.pdf":"text","N31_人工智能技术能提高企业ESG表现吗_2025.pdf":"text","N32_人工智能、劳动力任务类型与城市规模工资溢价_2023.pdf":"text","N33_自动化技术应用与企业人力资本结构——基于供应链视角_2023.pdf":"text","N34_国内外工业机器人应用对制造业就业的影响分析_2023.pdf":"text","N35_机器人应用与区域劳动力市场：基于动态面板模型的研究_2023.pdf":"text","N36_机器人使用如何塑造劳动力市场的性别差异——基于职业任务属性转变_2025.pdf":"text","N37_智能制造、职业教育与劳动力技能结构升级_2025.pdf":"text","N38_机器人应用、职业伤害减少与生命健康收益_2024.pdf":"text","W01_Brynjolfsson等_Canaries_in_the_Coal_Mine_2025.pdf":"text","W02_Brynjolfsson等_Canaries_2025年12月修订版.pdf":"text","W03_HumlumVestergaard_NBER33777_StillWaters_2026.pdf":"text","W04_delRioChanona等_AI_and_Jobs综述_ILO_arXiv2025.pdf":"text","W05_HumlumVestergaard_BFI工作论文早期版_2025.pdf":"text","W06_Acemoglu_The_Simple_Macroeconomics_of_AI_NBER32487_2024.pdf":"text","W07_AcemogluRestrepo_The_Wrong_Kind_of_AI_NBER25682_2019.pdf":"text","W08_Acemoglu等_AI_and_Jobs_Evidence_from_Online_Vacancies_NBER28257_2020.pdf":"text","W09_Gmyrek等_Disruption_without_Dividend_世界银行PRWP11328_2026.pdf":"text","W10_ILO_Gmyrek等_生成式AI与就业_ refined全球暴露指数_WP140_2025.pdf":"text","W11_ILO_Gmyrek等_生成式AI与就业全球分析_WP96_2023.pdf":"text"},"ocr_reports":[{"file_name":"N01_机器人和人工智能对就业的影响及趋势_2019.pdf","total_pages":11,"sampled_pages":[1,2,3,9,10,11],"requested_pages":[],"recognized_pages":[1,2,3,9,10,11],"blank_pages":[],"issues":[]},{"file_name":"N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf","total_pages":24,"sampled_pages":[1,2,3,22,23,24],"requested_pages":[],"recognized_pages":[1,2,3,22,23,24],"blank_pages":[],"issues":[]},{"file_name":"N19_企业智能化转型、内生技术创新与技能溢价_2025.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]},{"file_name":"N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]},{"file_name":"N21_自动化能否导致企业生产率增长与分化——基于工作任务的差异替代视角_2024.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]},{"file_name":"N22_工业机器人应用、超级明星企业与劳动收入份额变动_2024.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]},{"file_name":"N23_人才引进政策、劳动力优化配置与制造业智能化_2024.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]},{"file_name":"N24_人工智能、岗位结构变迁与服务型制造_2024.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]},{"file_name":"N25_人工智能发展、干中学效应与技能溢价——基于内生技术进步模型的分析_2024.pdf","total_pages":19,"sampled_pages":[1,2,3,17,18,19],"requested_pages":[],"recognized_pages":[1,2,3,17,18,19],"blank_pages":[],"issues":[]}],"evidence_cards":[{"card_id":"E1","file_name":"A1_郑世林等_生成式人工智能如何影响中国劳动力薪资.pdf","page_num":1,"section":"摘要","verbatim_quote":"生成式人工智能应用显著降低了岗位平均薪资","summary_zh":"郑世林等在招聘平台样本中估计岗位平均报价下降。指标来自广告，可与实发工资分开检验。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E2","file_name":"B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf","page_num":1,"section":"摘要","verbatim_quote":"大语言模型提高了企业招聘的薪资水平、学历要\n求及工作年限门槛","summary_zh":"廖婉晴等发现上市公司招聘报价和进入门槛同时提高。结果方向与 A1 不同，两个样本的构成值得对齐。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E3","file_name":"B4_李小瑛谭宗佳_人工智能如何重塑劳动力的经验价值.pdf","page_num":1,"section":"摘要","verbatim_quote":"人工智能应用显\n著提高了企业对经验型劳动力的相对需求及其工资回报","summary_zh":"按经验要求划分招聘岗位，经验溢价可能随岗位结构变化，为解释初职岗位的议价空间提供了线索。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E4","file_name":"W01_Brynjolfsson等_Canaries_in_the_Coal_Mine_2025.pdf","page_num":1,"section":"Abstract","verbatim_quote":"It operates primarily through\nreduced hiring of young workers rather than increased separations.","summary_zh":"美国工资单数据把青年就业变化进一步分解为招聘流入与离职流出，两者对岗位存量的含义不同。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E5","file_name":"W03_HumlumVestergaard_NBER33777_StillWaters_2026.pdf","page_num":2,"section":"Abstract","verbatim_quote":"ruling out effects larger than 2% two years after the launch \nof ChatGPT","summary_zh":"丹麦行政记录中的平均收入与登记工时效应受到这一界限约束。时间窗为 ChatGPT 发布后两年，观察的是已实现的劳动结果。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E6","file_name":"N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf","page_num":1,"section":"摘要（扫描页）","verbatim_quote":"专业暴露率越高，其对口岗位招聘份额下降越明显","summary_zh":"魏立佳等把专业暴露度与对口招聘份额相连。该结果发生在岗位端，可用毕业生入职和留任数据继续追踪。","evidence_type":"finding","verified":true,"verify_note":"本机 OCR 转写，已按原页图像核对引句"},{"card_id":"E7","file_name":"W08_Acemoglu等_AI_and_Jobs_Evidence_from_Online_Vacancies_NBER28257_2020.pdf","page_num":2,"section":"Abstract","verbatim_quote":"AI-exposed establishments are reducing hiring in non-AI \npositions.","summary_zh":"美国企业层面的招聘构成会随 AI 暴露变化；用招聘广告比较平均薪资时，需要处理这类岗位构成变化。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E8","file_name":"A3_李静等_智能化转型技能适配与就业结构分化.pdf","page_num":1,"section":"摘要","verbatim_quote":"在结构上呈现高技能互补、低技能替代的分化格\n局","summary_zh":"技能适配研究提示总体就业增长可与技能组之间的分化并存，比较初职岗位时应分层。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E9","file_name":"N28_工业机器人的应用如何影响劳动时长_2025.pdf","page_num":13,"section":"结论","verbatim_quote":"工业机器人的应用引起的岗位替代压力会导致中国\n劳动者超时工作概率显著提高","summary_zh":"作者用家庭追踪调查与地区机器人密度解释超时工作，替代压力是其辨识的机制之一。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E10","file_name":"N38_机器人应用、职业伤害减少与生命健康收益_2024.pdf","page_num":1,"section":"内容提要","verbatim_quote":"工业机器人的应用显著减少了安全生产事故的发生及其导致的死亡人数","summary_zh":"城市层面的事故记录显示安全收益。研究的观测单位与个人加班、退出或转岗记录不同。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E11","file_name":"N29_智能制造与劳动者健康——基于个体微观数据的考察_2025.pdf","page_num":12,"section":"研究结论与政策建议","verbatim_quote":"低技能（受教育程度较低）劳动者、临时工从智能制造中获得的\n健康改善效果更为显著","summary_zh":"研究按技能和用工类型区分健康收益。其智能制造指标比工业机器人安装的口径宽，需另行标记。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E12","file_name":"N30_机器人应用对就业转移的影响_2025.pdf","page_num":1,"section":"摘要","verbatim_quote":"本地机器人应用显著促进了劳动者跨省就业回流","summary_zh":"机器人应用后劳动力可能迁移。只追踪原工厂在岗工人，可能遗漏已转移人群。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E13","file_name":"N11_机器人应用、人机适配与工资效应_2024.pdf","page_num":1,"section":"摘要","verbatim_quote":"机器人应用能够带来 5.4%\n的工资增长效应","summary_zh":"这项制造业企业研究估计人机适配的工资收益，提醒研究者记录采用者员工构成。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E14","file_name":"N14_人机之间：机器人兴起对中国劳动者收入的影响_2023.pdf","page_num":1,"section":"内容提要","verbatim_quote":"机器人应\n用对制造业部门的本地居民和流动人口工资性收入都具有显著负面效应","summary_zh":"居民层面的收入研究得到不同方向的估计。它测量本地人与流动人口的收入，观察单位与企业员工样本不同。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E15","file_name":"N04_供应链视角下人工智能的溢出效应与就业布局重构_2025.pdf","page_num":1,"section":"内容提要","verbatim_quote":"核心企业人工智能采用具有双边溢\n出效应，且向上游溢出更强","summary_zh":"核心企业采用 AI 对上下游就业的影响已有直接研究，可据此排除宽泛的供应链空白。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E16","file_name":"N33_自动化技术应用与企业人力资本结构——基于供应链视角_2023.pdf","page_num":13,"section":"结论","verbatim_quote":"自\n动化技术应用改善企业人力资本结构的作用主要集中在采购集成型自动化产品的上市公司中","summary_zh":"供应链采购与人力资本结构已有证据；设备类型和供应商关系应进入比较设计。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E17","file_name":"A7_陈瑛等_人工智能如何驱动劳动力再配置.pdf","page_num":1,"section":"摘要","verbatim_quote":"试点政策的实施推动劳动力由服务业\n向制造业部门再配置","summary_zh":"试点地区的部门再配置提供跨行业流动的对照。试点时点和单个企业真正采用的时点要分别识别。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E18","file_name":"N23_人才引进政策、劳动力优化配置与制造业智能化_2024.pdf","page_num":1,"section":"摘要（扫描页）","verbatim_quote":"人才\n引进政策的推出促使企业增加了工业机器人投资","summary_zh":"人才政策本身会改变设备投资。以企业采用为处理时，应检查当地人才政策这一共同驱动因素。","evidence_type":"finding","verified":true,"verify_note":"本机 OCR 转写，已按原页图像核对引句"},{"card_id":"E19","file_name":"N37_智能制造、职业教育与劳动力技能结构升级_2025.pdf","page_num":1,"section":"摘要","verbatim_quote":"教育经费向职业教育倾斜能够显著增加职业技能劳动力\n供给，但无法提高职业教育回报率","summary_zh":"这一模型在技能错配条件下区分技能供给增加与教育回报，提高培训供给本身不能推出留任或增收。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E20","file_name":"N10_工业机器人与结构性就业变化：职业和任务的视角_2025.pdf","page_num":1,"section":"摘要","verbatim_quote":"高替代性职业大多是手工任务密集职业","summary_zh":"城市机器人暴露并非工种的实际暴露，可以依据手工任务强度划分班组或工种。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E21","file_name":"B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf","page_num":12,"section":"结论、建议与不足","verbatim_quote":"本文利用2022年 1 月至2024 年 3 月在线招聘数据","summary_zh":"直接给出中国招聘数据的观察窗口。与同文摘要中的学历和工龄结果结合，可反驳“尚无研究”。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E22","file_name":"W10_ILO_Gmyrek等_生成式AI与就业_ refined全球暴露指数_WP140_2025.pdf","page_num":4,"section":"Abstract","verbatim_quote":"This study updates the ILO’s 2023 Global Index of Occupational Exposure to Generative AI","summary_zh":"2025 年指数更新了 2023 年的测度。共同的测度来源不能当作两次独立的劳动力结果验证。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E23","file_name":"W02_Brynjolfsson等_Canaries_2025年12月修订版.pdf","page_num":1,"section":"Abstract","verbatim_quote":"Early-career workers\n(ages 22-25) in AI-exposed occupations experienced 16% relative employment declines","summary_zh":"美国同项研究的较早版本给出这一相对估计。它用于版本对照，不再为同一论点增加一次独立支持。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"},{"card_id":"E24","file_name":"W05_HumlumVestergaard_BFI工作论文早期版_2025.pdf","page_num":2,"section":"Abstract","verbatim_quote":"Adoption is linked to occupational switching and task\nrestructuring, but without net changes in hours or earnings.","summary_zh":"丹麦研究的较早稿已区分任务变动与净收入工时。与 W03 放在同一研究组内核读。","evidence_type":"finding","verified":true,"verify_note":"已逐字核对，摘录来自原文"}],"gaps":[{"gap_id":"G1","title":"报价与入职工资之间还有哪一步","gap_type":"data","gap_type_label":"数据与测量","description":"两项中国招聘广告研究对报价方向的估计不同。上市公司样本、职业构成和暴露指标未对齐，难以判断同一类初职岗位如何从广告报价走到实际录用。","supporting_card_ids":["E1","E2","E3","E4","E5","E6","E7","E8"],"confidence_level":"medium"},{"gap_id":"G2","title":"安全收益和加班成本是否落在同一批人身上","gap_type":"data","gap_type_label":"数据与人群","description":"城市事故下降和个人超时工作增加可以同时发生。把厂内事故、排班和转岗或离职记录接在一起，才有条件判断哪些工种同时经历这两种变化。","supporting_card_ids":["E9","E10","E11","E12","E20"],"confidence_level":"medium"},{"gap_id":"G3","title":"供应链就业变化由老员工转岗还是新聘实现","gap_type":"scenario","gap_type_label":"情境与机制","description":"核心企业采用 AI 的上下游溢出、自动化采购与人力资本结构都已有证据。只观察员工占比，难以拆开内部培训转岗、外部招聘与员工流失。","supporting_card_ids":["E15","E16","E17","E18","E19"],"confidence_level":"medium"},{"gap_id":"G4","title":"待检验的判断：国内尚未研究大模型与招聘门槛","gap_type":"other","gap_type_label":"已有研究覆盖","description":"检验“国内还没有研究过大模型对招聘学历、工龄门槛的影响”这一新颖性主张。","supporting_card_ids":["E2","E3","E21"],"confidence_level":"downgraded"}],"topics":[{"topic_id":"T1","title_zh":"生成式 AI 暴露后，初职岗位的招聘报价如何传导到入职工资？","title_en":"From Posted Pay to Starting Pay in Entry-Level Jobs Exposed to Generative AI","gap_id":"G1","gap_type_label":"数据与测量","confidence":"medium","confidence_label":"中置信度 · 包内候选","idea_alignment":"两篇中国研究给出了可以复现的分歧。先还原它们各自的样本，再检验相同企业、地区和工种中求职者面对的机会。","research_approach":"先在两套招聘口径上统一企业、城市、职业和月薪区间，报告固定岗位报价变化与岗位构成变化各占多少。再与合作企业的应聘、录用和入职后六个月工资记录匹配，单列未录用和样本流失者。","card_ids":["E1","E2","E3","E4","E5","E6","E7","E8"],"counter_check":{"gap_id":"G1","audit_status":"audited","counter_found":false,"counter_card_ids":[],"counter_passages":[],"counter_sources":[],"citation_issue":null,"correction_source":null,"correction_note":null,"summary":"保留报价到实发工资的中国初职岗位问题。","detail":"美国 W01 已区分招工和离职；丹麦 W03 已观察实际收入和工时。因此题目限定在能与招聘广告逐岗匹配的中国样本。A1 与 B2 的方向差异本身没有识别因果机制。","downgrade_reason":null,"adjusted_scope":null}},{"topic_id":"T2","title_zh":"机器人投产后，谁少受伤、谁多加班？同厂工人与转岗者的追踪","title_en":"Workplace Injuries and Overtime After Robot Adoption: Tracking Workers Who Stay and Move","gap_id":"G2","gap_type_label":"数据与人群","confidence":"medium","confidence_label":"中置信度 · 包内候选","idea_alignment":"将就业质量落实到能分别测量的工伤、工时和转岗结果，区分平均改善与个体承担的代价。","research_approach":"用生产线分批投产日期建事件研究，连接考勤、工伤与人事异动记录，以晚投产同类线为对照并检验事前趋势。按手工任务强度和合同类型分组，对离职或转岗者单列追踪，比对事故报告口径。","card_ids":["E9","E10","E11","E12","E20"],"counter_check":{"gap_id":"G2","audit_status":"audited","counter_found":false,"counter_card_ids":[],"counter_passages":[],"counter_sources":[],"citation_issue":null,"correction_source":null,"correction_note":null,"summary":"保留同厂、同人、同时观察的窄问题。","detail":"N28 已研究超时工作，N38 已研究城市事故，N29 还区分了健康收益人群。三项结果的暴露指标和样本不同。能否取得覆盖转岗者的排班与伤害记录，是选题的可行性条件。","downgrade_reason":null,"adjusted_scope":null}},{"topic_id":"T3","title_zh":"核心企业采用 AI 后，一级供应商的技能升级来自内部转岗还是外部招聘？","title_en":"Internal Transfers or External Hiring? Skill Upgrading at First-Tier Suppliers After AI Adoption","gap_id":"G3","gap_type_label":"情境与机制","confidence":"medium","confidence_label":"中置信度 · 范围已收窄","idea_alignment":"保留企业链条，分析单位缩到采用前已在岗的供应商员工，追踪升级的具体途径。","research_approach":"以可核实的首次采用或订单变更为事件，连接一级供应商订单、人事名册和培训记录。按采用前客户依赖度匹配对照供应商，比较原员工转岗、十二个月留任率与新聘占比，控制同期人才政策。","card_ids":["E15","E16","E17","E18","E19"],"counter_check":{"gap_id":"G3","audit_status":"audited","counter_found":true,"counter_card_ids":["E15","E16"],"counter_passages":[],"counter_sources":[{"file_name":"N04_供应链视角下人工智能的溢出效应与就业布局重构_2025.pdf","page_num":27,"verbatim_quote":"推动就业由下游向上游转移，重塑供应链就业布局"}],"citation_issue":null,"correction_source":null,"correction_note":null,"summary":"已有供应链研究，宽泛题目已收窄。","detail":"N04 已直接研究上下游布局，N33 已比较自动化采购类型。总人数或学历占比不足以回答同一员工通过何种路径转岗。","downgrade_reason":"已有研究已覆盖供应链就业与人力资本结构。","adjusted_scope":"限定一级供应商的原员工，在可取得订单与员工纵向记录的企业区分培训转岗与外部新聘。"}},{"topic_id":"T4","title_zh":"国内是否尚无证据说明大语言模型会改变招聘学历和工龄要求？","title_en":"Has the Link Between Large Language Models and Hiring Requirements in China Already Been Studied?","gap_id":"G4","gap_type_label":"已有研究覆盖","confidence":"downgraded","confidence_label":"已降级 · 已有直接研究","idea_alignment":"该命题用来检验怎样的原文足以否定“尚无研究”。","research_approach":"先对齐国家、技术、数据与结局变量。B2 在这四个维度上均命中，终止以“首次研究”为卖点的方案。","card_ids":["E2","E3","E21"],"counter_check":{"gap_id":"G4","audit_status":"audited","counter_found":true,"counter_card_ids":["E2","E21"],"counter_passages":[],"counter_sources":[{"file_name":"B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf","page_num":12,"verbatim_quote":"大语言模型还\n显著提高了在线招聘岗位的平均薪资、受教育年限及工作年限要求"}],"citation_issue":null,"correction_source":null,"correction_note":null,"summary":"B2 的数据与研究结论直接覆盖该问题，剔除这个选题。","detail":"B2 第 1 页明确报告招聘学历与工龄门槛提高，第 12 页交代中国在线招聘数据的观察窗口并复述结果。单篇同范围研究已经足以推翻“国内尚无研究”。","downgrade_reason":"地域、技术和结果变量均与现有研究重合。","adjusted_scope":null}}],"all_downgraded":false,"audit_token":null,"audit_rechecks":0,"audit_retryable_topic_ids":[],"case_study":{"title":"AI 就业文献案例","archive":"AI就业文献PDF.zip","physical_pages":1947,"scope":"58 份 PDF 共 1,947 个物理页。逐份筛读后，从 23 份文件选取 24 条引文。以下判断限定在这个文献包，实际开展研究还需检索包外文献。","steps":[{"title":"筛读与采样","description":"49 份读取文本层；8 份扫描件及 1 份文本编码异常的文件各抽取首尾 3 页，在本机识别，共 54 页。优先筛读摘要、研究设计和结论，页码按 PDF 首页为第 1 页计算。"},{"title":"核对引文与研究版本","description":"24 条中英文引文均核对到指定页的连续原文，其中 N17 和 N23 的两条另与扫描图像核对。W01/W02 是同一项美国青年就业研究的两版，W03/W05 是同一项丹麦研究的两版；旧稿用于对照。W10 更新 W11 的暴露指数，另标明方法沿革。"},{"title":"形成可检验的问题","description":"逐项区分技术、观测单位和结果变量。招聘广告薪资与实发工资、城市事故与个人加班、企业技能结构与员工转岗各形成一个问题，再加入“国内尚未研究招聘门槛”这一候选主张接受反证。"},{"title":"回查已有研究","description":"A1、B2 与丹麦 W03 限定了工资问题的口径；N28、N29、N38 划出了工时和健康研究的边界。N04、N33 促使供应链选题收窄。B2 第 1、12 页直接反驳最后一个候选主张。最终保留 3 项，剔除 1 项。"}],"documents":[{"file_name":"A1_郑世林等_生成式人工智能如何影响中国劳动力薪资.pdf","pages":47,"focus":"招聘平台的岗位平均薪资、替代效应及不同任务的报价变化。"},{"file_name":"A2_李晓宇叶初升_人工智能的新测度方法及其应用.pdf","pages":43,"focus":"把模型能力纳入 AI 测度，比较数量指标与能力指标。"},{"file_name":"A3_李静等_智能化转型技能适配与就业结构分化.pdf","pages":24,"focus":"企业智能化、过度教育与不同技能群体的就业变化。"},{"file_name":"A7_陈瑛等_人工智能如何驱动劳动力再配置.pdf","pages":30,"focus":"以人工智能试验区观察服务业与制造业之间的劳动力流动。"},{"file_name":"A8_李力行莫怡青_数字技术演进与就业的性别差异.pdf","pages":25,"focus":"比较机器人、计算机软件和 AI 的职业暴露与性别差异。"},{"file_name":"A9_蔡昉_引领人工智能创造更多更高质量就业.pdf","pages":15,"focus":"从就业数量与质量讨论政策选择，提供问题背景。"},{"file_name":"B2_廖婉晴等_大语言模型对劳动力需求的影响.pdf","pages":15,"focus":"中国上市公司招聘广告中的岗位结构、薪资、学历与工龄要求。"},{"file_name":"B3_龙莹赵浩然_人工智能技术对制造业就业的影响.pdf","pages":13,"focus":"从制造业及产业关联考察就业结构。"},{"file_name":"B4_李小瑛谭宗佳_人工智能如何重塑劳动力的经验价值.pdf","pages":34,"focus":"招聘岗位对工作经验的相对需求与经验工资回报。"},{"file_name":"N01_机器人和人工智能对就业的影响及趋势_2019.pdf","pages":11,"focus":"综述机器人与 AI 对岗位需求和任务的影响。文本层为字形编码，按页图筛读。"},{"file_name":"N02_人工智能发展对中国制造业就业的影响_2023.pdf","pages":23,"focus":"省级面板中的制造业就业规模、技能结构与空间效应。"},{"file_name":"N03_生成式人工智能技术如何影响专业型工作_软件工程_2024.pdf","pages":32,"focus":"软件工程行业的早期案例，讨论专业任务的效率提升与替代边界。"},{"file_name":"N04_供应链视角下人工智能的溢出效应与就业布局重构_2025.pdf","pages":31,"focus":"核心企业采用 AI 后，上下游就业布局与人力资本变化。"},{"file_name":"N05_人工智能企业市场势力与劳动收入份额_2025.pdf","pages":29,"focus":"企业市场势力与劳动收入份额。"},{"file_name":"N06_积极应对人工智能的就业冲击_2025.pdf","pages":4,"focus":"关于应对 AI 就业冲击的政策讨论。"},{"file_name":"N07_数据要素生成式人工智能与居民就业_2025.pdf","pages":22,"focus":"在模型中分析数据要素、生成式人工智能与居民就业。"},{"file_name":"N08_人工智能对女性性别角色观念的影响_2026.pdf","pages":31,"focus":"女性性别角色观念与 AI 发展，涉及劳动市场以外的结果。"},{"file_name":"N09_人工智能发展如何影响劳动技能溢价_2026.pdf","pages":34,"focus":"技能溢价的来源，区分不同技能劳动者的收入。"},{"file_name":"N10_工业机器人与结构性就业变化：职业和任务的视角_2025.pdf","pages":26,"focus":"按职业任务组合估计工业机器人的替代概率。"},{"file_name":"N11_机器人应用、人机适配与工资效应_2024.pdf","pages":35,"focus":"制造企业机器人采用、人机适配与员工工资。"},{"file_name":"N12_机器人应用、企业规模分化与劳动收入份额_2024.pdf","pages":25,"focus":"企业规模分化与劳动收入份额的重新分配。"},{"file_name":"N13_劳动保护、特定技能依赖与工业机器人兴起_2023.pdf","pages":29,"focus":"劳动保护与特定技能如何影响企业采用机器人。"},{"file_name":"N14_人机之间：机器人兴起对中国劳动者收入的影响_2023.pdf","pages":28,"focus":"区分本地和流动人口，比较制造业及非制造业的收入变化。"},{"file_name":"N15_最低工资、机器人使用与企业退出_2023.pdf","pages":25,"focus":"最低工资上调、机器人使用与企业退出风险。"},{"file_name":"N16_自动化的制造业劳动收入份额效应——基于行业内结构变化视角_2026.pdf","pages":23,"focus":"把行业劳动收入份额的变动分解为技术与结构因素。"},{"file_name":"N17_大语言模型冲击与高等教育远期暴露率：测度方法、就业效应与满意度分析_2026.pdf","pages":24,"focus":"从专业、职业、任务衡量高校专业暴露，考察对口招聘与学生反馈。"},{"file_name":"N18_工业智能化与收入分配格局演变：经济发展机遇背后的分配失衡隐忧_2026.pdf","pages":24,"focus":"工业智能化对就业结构与要素收入分配的影响。"},{"file_name":"N19_企业智能化转型、内生技术创新与技能溢价_2025.pdf","pages":19,"focus":"企业智能化转型、内部创新与高低技能工资差异。"},{"file_name":"N20_工业智能化、劳动力技能结构与行业收入差距_2025.pdf","pages":19,"focus":"区分技能劳动力占比、新增技能岗位和行业收入差距。"},{"file_name":"N21_自动化能否导致企业生产率增长与分化——基于工作任务的差异替代视角_2024.pdf","pages":19,"focus":"通过工作任务解释企业间生产率差距。"},{"file_name":"N22_工业机器人应用、超级明星企业与劳动收入份额变动_2024.pdf","pages":19,"focus":"工业机器人、明星企业的市场势力与劳动收入份额。"},{"file_name":"N23_人才引进政策、劳动力优化配置与制造业智能化_2024.pdf","pages":19,"focus":"利用各地人才引进政策考察制造企业的机器人投资。"},{"file_name":"N24_人工智能、岗位结构变迁与服务型制造_2024.pdf","pages":19,"focus":"用生产和服务岗位之间的结构变化解释服务型制造。"},{"file_name":"N25_人工智能发展、干中学效应与技能溢价——基于内生技术进步模型的分析_2024.pdf","pages":19,"focus":"内生技术进步模型中的新任务、干中学与技能溢价。"},{"file_name":"N26_人工智能、技能剥离与企业收入差距_2026.pdf","pages":15,"focus":"考察普通员工与管理层收入、技能重组和企业内收入差异。"},{"file_name":"N27_数字技术如何缩小农户内部收入差距_2025.pdf","pages":15,"focus":"农户数字技术使用与收入分配，提供非制造业背景。"},{"file_name":"N28_工业机器人的应用如何影响劳动时长_2025.pdf","pages":15,"focus":"地区机器人安装密度与个体超时工作。"},{"file_name":"N29_智能制造与劳动者健康——基于个体微观数据的考察_2025.pdf","pages":15,"focus":"智能制造、工作环境与不同用工群体的身心健康。"},{"file_name":"N30_机器人应用对就业转移的影响_2025.pdf","pages":15,"focus":"地区机器人渗透与劳动者跨省就业回流。"},{"file_name":"N31_人工智能技术能提高企业ESG表现吗_2025.pdf","pages":15,"focus":"企业采用 AI 与 ESG 表现。"},{"file_name":"N32_人工智能、劳动力任务类型与城市规模工资溢价_2023.pdf","pages":15,"focus":"劳动力任务类型、城市规模与工资溢价。"},{"file_name":"N33_自动化技术应用与企业人力资本结构——基于供应链视角_2023.pdf","pages":15,"focus":"自动化产品采购类型、供应商关系与企业人力资本结构。"},{"file_name":"N34_国内外工业机器人应用对制造业就业的影响分析_2023.pdf","pages":15,"focus":"国内外机器人经由本地与贸易渠道影响制造业就业。"},{"file_name":"N35_机器人应用与区域劳动力市场：基于动态面板模型的研究_2023.pdf","pages":27,"focus":"用动态面板分析区域制造业就业与机器人进口。"},{"file_name":"N36_机器人使用如何塑造劳动力市场的性别差异——基于职业任务属性转变_2025.pdf","pages":30,"focus":"从任务与社交技能变化解释机器人使用的性别差异。"},{"file_name":"N37_智能制造、职业教育与劳动力技能结构升级_2025.pdf","pages":21,"focus":"技能错配下职业教育投入、技能供给与教育回报。"},{"file_name":"N38_机器人应用、职业伤害减少与生命健康收益_2024.pdf","pages":31,"focus":"城市机器人渗透度、安全生产事故及死亡人数。"},{"file_name":"W01_Brynjolfsson等_Canaries_in_the_Coal_Mine_2025.pdf","pages":140,"focus":"美国薪资行政数据，区分青年招工减少与离职增加。与 W02 同一研究。"},{"file_name":"W02_Brynjolfsson等_Canaries_2025年12月修订版.pdf","pages":65,"focus":"美国青年就业研究的较早版本。与 W01 对照，按封面与样本期辨认版本。"},{"file_name":"W03_HumlumVestergaard_NBER33777_StillWaters_2026.pdf","pages":131,"focus":"丹麦采用调查与劳动行政记录，考察任务、收入和工时。与 W05 同一研究。"},{"file_name":"W04_delRioChanona等_AI_and_Jobs综述_ILO_arXiv2025.pdf","pages":64,"focus":"综述任务、暴露指标和就业实证的不同分析层次。"},{"file_name":"W05_HumlumVestergaard_BFI工作论文早期版_2025.pdf","pages":157,"focus":"丹麦研究的早期稿，2025 年 9 月更新。新版 W03 的扉页注明旧题名。"},{"file_name":"W06_Acemoglu_The_Simple_Macroeconomics_of_AI_NBER32487_2024.pdf","pages":58,"focus":"从任务层面的成本节省推算宏观生产率，总量估计的研究背景。"},{"file_name":"W07_AcemogluRestrepo_The_Wrong_Kind_of_AI_NBER25682_2019.pdf","pages":15,"focus":"区分自动化和新任务创造的理论机制。"},{"file_name":"W08_Acemoglu等_AI_and_Jobs_Evidence_from_Online_Vacancies_NBER28257_2020.pdf","pages":68,"focus":"美国企业招聘广告中的岗位替代与职业、行业总量之间的差别。"},{"file_name":"W09_Gmyrek等_Disruption_without_Dividend_世界银行PRWP11328_2026.pdf","pages":38,"focus":"讨论跨国任务内容与数字基础设施对职业暴露指标的影响。"},{"file_name":"W10_ILO_Gmyrek等_生成式AI与就业_ refined全球暴露指数_WP140_2025.pdf","pages":76,"focus":"2025 年 ILO 全球职业暴露指数，明确更新 W11 的 2023 年方法。"},{"file_name":"W11_ILO_Gmyrek等_生成式AI与就业全球分析_WP96_2023.pdf","pages":56,"focus":"2023 年 ILO 全球职业与任务暴露分析，为 W10 的前期方法来源。"}],"frames":[{"log":"打开 AI 就业文献案例，回放对原始 ZIP 的筛读与核查。","counts":{}},{"log":"按 PDF 文本层筛读 49 份文献，记录原文件名与页码。","counts":{"documents":49}},{"log":"8 份扫描件及 N01 的异常字形文本改用本机 OCR，各取首尾 3 页，共 54 页。","counts":{}},{"log":"58 份 PDF 已纳入筛读，共 1,947 个物理页；扫描件保留采样范围。","counts":{"documents":58}},{"log":"按研究对象、数据来源与结果变量选取短引文，再按原文顺序核对物理页。","counts":{}},{"log":"[E1]–[E3] 核对中国招聘研究。A1 报告岗位平均报价下降，B2 报告上市公司招聘报价及门槛提高。","counts":{"cards":3}},{"log":"[版本核对] W01/W02 与 W03/W05 各属同一研究。保留版本差异，两组均避免重复计权。","counts":{"versionPairs":2}},{"log":"完成 24 张证据卡，来自 23 份文件；N17 与 N23 的两条引句另经原页图像核对。","counts":{"cards":24}},{"log":"把招聘报价与实发工资、城市事故与个人工时、供应链规模与员工去向分别对齐。","counts":{}},{"log":"形成 4 个候选问题，连同出处提交反证核查。","counts":{"candidates":4}},{"log":"回查候选问题对应的既有成果，优先检查能直接推翻“尚未研究”的原句。","counts":{}},{"log":"[T1][T2] 保留两个可检验的问题：初职岗位报价如何传导到入职工资，同厂员工的工伤与加班如何变化。","counts":{"recommended":2}},{"log":"[T3 收窄] N04 与 N33 已覆盖供应链影响，改问技能升级来自原员工转岗还是新聘。","counts":{"recommended":3}},{"log":"[T4 伪缺口拦截] B2 第 1、12 页已检验中国招聘学历和工龄门槛。这个候选主张被剔除。","counts":{"interceptedGaps":1}}]}}</script>
   <script>
+    const filePreview = location.protocol === "file:";
+    document.documentElement.toggleAttribute("data-file-preview", filePreview);
     const browserEdition = !!document.querySelector('meta[name="gapminer-pages"]');
     const settingsPrefix = browserEdition ? "GapMiner:" + new URL("./", document.baseURI).pathname + ":" : "";
     const settings = {
-      getItem: key => sessionStorage.getItem(settingsPrefix + key),
+      getItem: key => filePreview ? null : sessionStorage.getItem(settingsPrefix + key),
       setItem: (key, value) => sessionStorage.setItem(settingsPrefix + key, value),
       removeItem: key => sessionStorage.removeItem(settingsPrefix + key)
     };
@@ -876,6 +918,9 @@ let selectedFiles = [];
     let activeDrawerTopicId = null;
 
     window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("filePlay").onclick = runDemoMode;
+      document.getElementById("retryDemo").onclick = runDemoMode;
+      for (const button of document.querySelectorAll("[data-append-preview]")) button.onclick = openAppendPreview;
       syncApiStatus();
       setupDropzone();
       renderFileList();
@@ -962,6 +1007,7 @@ function renderSavedList() {
 }
 
 async function refreshSavedAnalyses() {
+  if (filePreview) return;
   const revision = ++listRevision;
   const hint = document.getElementById("historyHint");
   const empty = document.getElementById("historyEmpty");
@@ -1017,11 +1063,13 @@ async function openSavedAnalysis(id) {
 }
 
 function openSavedLocation() {
+  if (filePreview) return;
   const match = /^#analysis\/([a-zA-Z0-9_-]+)$/.exec(location.hash);
   if (match) openSavedAnalysis(match[1]);
 }
 
 function setSavedLocation(id) {
+  if (filePreview) return;
   const next = id ? "#analysis/" + encodeURIComponent(id) : "";
   if (!id && !location.hash.startsWith("#analysis/")) return;
   if (location.hash !== next) window.history.replaceState(null, "", location.pathname + location.search + next);
@@ -1239,7 +1287,7 @@ let restoreServiceCheck = null;
 let legacyRestoreService = false;
 
 function openReportLink() {
-  if (location.hash === "#resume-report") {
+  if (!filePreview && location.hash === "#resume-report") {
     resumeReport.open = true;
     resumeReport.scrollIntoView({block:"start"});
   }
@@ -1590,8 +1638,10 @@ function showToast(msg) {
       el._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-function showError(msg) {
+function showError(msg, action) {
   document.getElementById("globalErrorText").textContent = msg;
+  document.getElementById("errorModelConfig").classList.toggle("hidden", action !== "model");
+  document.getElementById("retryDemo").classList.toggle("hidden", action !== "demo");
   document.getElementById("globalErrorBanner").classList.remove("hidden");
 }
 
@@ -1637,7 +1687,7 @@ function switchToView(view) {
   if (view === "results") setStepper(4);
   if (changed) {
     window.scrollTo(0, 0);
-    const focusTarget = {pipeline:"pipelineTitle", results:"resultsTitle", archive:"archiveTitle", input:"dropzone"};
+    const focusTarget = {pipeline:"pipelineTitle", results:"resultsTitle", archive:"archiveTitle", input:filePreview ? "filePlay" : "dropzone"};
     document.getElementById(focusTarget[view]).focus({preventScroll:true});
   }
 }
@@ -1797,6 +1847,71 @@ function toggleDemoPause() {
   }
 }
 
+function isPlayableDemo(data) {
+  return data?.mode === "demo" && data.case_study?.frames?.length === DEMO_FRAMES.length &&
+    Array.isArray(data.case_study.steps) && Array.isArray(data.case_study.documents) &&
+    Array.isArray(data.evidence_cards) && Array.isArray(data.topics);
+}
+
+function embeddedDemo() {
+  const data = JSON.parse(document.getElementById("embeddedDemo").textContent);
+  if (!isPlayableDemo(data)) throw new Error("案例数据不完整。");
+  return data;
+}
+
+function openAppendPreview() {
+  const dialog = document.getElementById("appendPreview");
+  let sample;
+  try {
+    sample = currentResult?.mode === "demo" ? currentResult : embeddedDemo();
+  } catch {
+    showError("未能读取追加演示所需的案例，请重新打开页面。");
+    return;
+  }
+  const steps = [
+    {title:"从 AI 就业文献组开始", text:"沿用已核验的引文、物理页码和已有选题。", button:"演示追加 1 篇"},
+    {title:"选中一份模拟 PDF", text:"示例论文《初职岗位的招聘报价与入职工资追踪》已选中。本步展示如何仅对新文献解析、取证，再与旧证据合并。", button:"查看合并预览"},
+    {title:"用合并后的证据重新核查选题", text:`新证据会与旧卡一起参与核查。例如，对照原有的 ${sample.topics.length} 个候选，检查新增材料是否已回答“招聘报价如何传导到入职工资”。`, button:"重新演示"}
+  ];
+  let index = 0;
+  const next = document.getElementById("nextAppend");
+  function render() {
+    const step = steps[index];
+    dialog.querySelectorAll(".append-stages li").forEach((item, i) => {
+      if (i === index) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    document.getElementById("appendTotal").textContent = sample.total_files + (index === 2 ? 1 : 0);
+    document.getElementById("appendCards").textContent = sample.evidence_cards.length;
+    document.getElementById("appendAdded").textContent = index === 0 ? "0" : "1";
+    document.getElementById("appendHeading").textContent = step.title;
+    document.getElementById("appendText").textContent = step.text;
+    next.textContent = step.button;
+  }
+  next.onclick = () => {
+    index = (index + 1) % steps.length;
+    render();
+  };
+  document.getElementById("closeAppend").onclick = () => dialog.close();
+  render();
+  dialog.showModal();
+}
+
+async function loadDemo(signal) {
+  if (!filePreview) {
+    try {
+      const response = await appRequest("/api/demo", {signal});
+      if (response.ok) {
+        const data = await response.json();
+        if (isPlayableDemo(data)) return data;
+      }
+    } catch (error) {
+      if (signal.aborted) throw error;
+    }
+  }
+  return embeddedDemo();
+}
+
 async function runDemoMode() {
   hideError();
   const request = beginRequest();
@@ -1804,16 +1919,10 @@ async function runDemoMode() {
   const state = {request, timer:null, ready:false, result:null, startedAt:performance.now(), elapsed:0, nextFrame:0, paused:false};
   demoState = state;
   try {
-    const response = appRequest("/api/demo", {signal: request.signal});
+    const response = loadDemo(request.signal);
     advanceDemo(state);
-
-    const res = await response;
-    if (!res.ok) throw new Error("示例加载失败，请重试。");
-    const result = await res.json();
+    const result = await response;
     if (state !== demoState || request.signal.aborted) return;
-    if (result?.mode !== "demo" || result.case_study?.frames?.length !== DEMO_FRAMES.length || !Array.isArray(result.evidence_cards) || !Array.isArray(result.topics)) {
-      throw new Error("示例结果格式不完整，请重试。");
-    }
     state.result = result;
     document.getElementById("demoDocumentTotal").textContent = "/" + result.total_files;
     if (!state.ready) {
@@ -1821,11 +1930,11 @@ async function runDemoMode() {
       for (let i = 0; i < state.nextFrame; i++) renderDemoFrame(i, result);
     }
     finishDemo(state);
-  } catch (err) {
+  } catch {
     if (state !== demoState || request.signal.aborted) return;
     endRequest();
     switchToView("input");
-    showError(err.message || "示例加载失败，请重试。");
+    showError("演示数据未能载入，请重试或重新打开完整的作业页面。", "demo");
   }
 }
 
@@ -1882,7 +1991,9 @@ async function startLiveAnalysis() {
             switchToView("input");
             openConfigModal();
           }
-          throw new Error(typeof problem.detail === "string" ? problem.detail : `请求失败（${response.status}）`);
+          const error = new Error(typeof problem.detail === "string" ? problem.detail : `请求失败（${response.status}）`);
+          error.status = response.status;
+          throw error;
         }
 
         const reader = response.body.getReader();
@@ -1919,7 +2030,7 @@ async function startLiveAnalysis() {
             } else if (eventType === "error") {
               receivedFinal = true;
               appendLog(`[${payload.code}] ${payload.message}`, "error");
-              showError(payload.message);
+              showError(payload.message, ["MISSING_API_KEY", "INVALID_API_KEY", "NETWORK_ERROR"].includes(payload.code) ? "model" : undefined);
               switchToView("input");
               return;
             } else if (eventType === "result") {
@@ -1937,7 +2048,8 @@ async function startLiveAnalysis() {
         }
       } catch (err) {
         if (request.signal.aborted) return;
-        showError(err.message || "网络中断，请稍后重试");
+        const message = err instanceof TypeError ? "工作台连接中断，请检查网络后重试。已选文献仍保留在当前页面。" : err.message;
+        showError(message || "网络中断，请稍后重试", [401, 403].includes(err.status) ? "model" : undefined);
         switchToView("input");
       }
     }
@@ -2630,7 +2742,7 @@ function finishDemo(state) {
   } catch {
     endRequest();
     switchToView("input");
-    showError("示例结果格式不完整，请重试。");
+    showError("演示结果未能显示，请重试或重新打开完整的作业页面。", "demo");
   }
 }
 

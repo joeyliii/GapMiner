@@ -4,6 +4,8 @@
 
 ## 部署到 GitHub Pages
 
+直接双击解压后的 `index.html` 即可离线播放案例、查看证据和导出报告。首页和 Demo 结果页的「追加文献 · 功能预览」用一份模拟论文展示旧证据复用、文献合并与选题复核。真实分析目前按整批提交。
+
 1. 解压完整包，把 **解压目录里的内容**上传到 GitHub 仓库的 `main` 分支。打开仓库首页就应看到 `index.html`，旁边有 `app`、`engine`、`vendor`、`demo.json` 和 `.nojekyll`。在 macOS 的 Finder 中按 ⇧⌘. 可以看到 `.nojekyll`。
 2. 在仓库打开 **Settings → Pages**，选择 **Deploy from a branch**，分支选择 **main**，文件夹选择 **/(root)**，点击 **Save**。
 3. 等 GitHub Pages 显示 **Visit site** 后，打开并提交该网址。默认项目网址为 `https://用户名.github.io/仓库名/`，页脚的「项目源码」会自动指向对应仓库。[GitHub Pages 发布设置](https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
