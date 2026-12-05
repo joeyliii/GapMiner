@@ -1,0 +1,17 @@
+[
+  "backend/audit.py",
+  "backend/batch.py",
+  "backend/grounding.py",
+  "backend/llm_client.py",
+  "backend/pdf_parser.py",
+  "backend/pipeline.py",
+  "backend/restore_core.py",
+  "backend/restore_coverage.py",
+  "backend/retrieval.py",
+  "backend/review_core.py",
+  "backend/runtime.py",
+  "backend/scan_reader.py",
+  "backend/schemas.py",
+  "backend/uploads.py",
+  "worker_engine.py"
+]

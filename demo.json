@@ -1,0 +1,295 @@
+{
+  "history_id": null,
+  "saved_at": null,
+  "history_reused": false,
+  "history_save_warning": null,
+  "source_uploads": [],
+  "mode": "demo",
+  "idea": "我想研究面向中小型研发团队的 AI 协同开发与代码评审机制，重点关注质量控制与流程效率。",
+  "total_files": 5,
+  "document_names": [],
+  "document_sources": [],
+  "reduction": null,
+  "restore_coverage": null,
+  "valid_files": 5,
+  "skipped_files": [],
+  "processing_warnings": [],
+  "file_parse_methods": {},
+  "ocr_reports": [],
+  "evidence_cards": [
+    {
+      "card_id": "E1",
+      "file_name": "Wang_2025_MultiAgent_SE_Workflows.pdf",
+      "page_num": 9,
+      "section": "Section 5.2 Limitations",
+      "verbatim_quote": "Although our multi-agent framework achieves competitive pass@1 on SWE-bench, its coordination overhead and lack of role-based quality gates remain largely unexamined in small-to-medium engineering teams with tight delivery cycles.",
+      "summary_zh": "现有端到端多 Agent 研发框架主要在大型开源仓库或合成基准上评测，缺乏面向资源受限的中小型企业研发团队的协作治理机制。",
+      "evidence_type": "limitation",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E2",
+      "file_name": "Liu_2024_LLM_CodeReview_Empirical.pdf",
+      "page_num": 7,
+      "section": "Section 4.3 Threats to Validity",
+      "verbatim_quote": "Teams adopting unconstrained LLM code review comments experienced an 18.4% increase in late-stage rework due to unverified hallucinations and missing human-in-the-loop checkpoints.",
+      "summary_zh": "实证表明开发团队直接采纳 AI 代码审查意见时，因缺乏分级门禁与人工复核标准，导致返工率上升 18%。",
+      "evidence_type": "finding",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E3",
+      "file_name": "Zhang_2024_Prompt_vs_StaticAnalysis.pdf",
+      "page_num": 12,
+      "section": "Section 6 Future Work",
+      "verbatim_quote": "A promising direction is integrating deterministic static analysis rules as hard quality gates inside collaborative AI development pipelines rather than relying on standalone prompting.",
+      "summary_zh": "作者明确指出未来需要将确定性静态检查工具与大模型审查 Agent 结合，形成混合质量门禁。",
+      "evidence_type": "limitation",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E4",
+      "file_name": "Patel_2024_Explainable_FaultLocalization.pdf",
+      "page_num": 8,
+      "section": "Section 5 Discussion",
+      "verbatim_quote": "Existing benchmarks focus almost exclusively on Top-K accuracy, leaving the factual faithfulness of natural-language root-cause explanations and line-level evidence grounding largely unevaluated.",
+      "summary_zh": "现有 LLM 缺陷定位研究只汇报 Top-K 命中率，极少评估模型给出的根因解释是否能逐行锚定真实代码上下文。",
+      "evidence_type": "limitation",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E5",
+      "file_name": "Liu_2024_LLM_CodeReview_Empirical.pdf",
+      "page_num": 10,
+      "section": "Section 5.1 Developer Trust",
+      "verbatim_quote": "Surveyed engineers ignored over 65% of AI-generated defect explanations when no verbatim code evidence or traceable call-stack anchor was attached.",
+      "summary_zh": "工程师对 AI 诊断建议的采纳率高度依赖是否展示可直接跳转的证据片段，无依据的结论被忽略率超过 65%。",
+      "evidence_type": "finding",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E6",
+      "file_name": "Chen_2025_Lightweight_CodeLLM_Pruning.pdf",
+      "page_num": 8,
+      "section": "Section 4.4 Generalization",
+      "verbatim_quote": "While our structured pruning reduces VRAM usage by 42% on HumanEval, adaptation to proprietary repositories under cold-start constraints suffers a 21% drop in retrieval precision.",
+      "summary_zh": "该文已在通用基准验证了面向低算力环境的模型剪枝方案，但承认在企业私有代码库冷启动场景下性能大幅退化。",
+      "evidence_type": "conflict",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E7",
+      "file_name": "Wang_2025_MultiAgent_SE_Workflows.pdf",
+      "page_num": 11,
+      "section": "Section 5.3 Cost Analysis",
+      "verbatim_quote": "Token inflation across iterative agent turns creates prohibitive latency and inference costs for teams deploying lightweight local models.",
+      "summary_zh": "多 Agent 交互的长上下文开销成为中小团队私有化部署的主要成本瓶颈。",
+      "evidence_type": "limitation",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    },
+    {
+      "card_id": "E8",
+      "file_name": "Zhang_2024_Prompt_vs_StaticAnalysis.pdf",
+      "page_num": 11,
+      "section": "Section 5.2 Comparative Results",
+      "verbatim_quote": "Pure prompt-based LLM inspection missed 34.2% of deterministic null-pointer and security vulnerabilities caught by SonarQube, refuting the claim that prompting can replace static analyzers.",
+      "summary_zh": "实证对比显示纯提示词方案对安全与空指针类缺陷的漏报率高达 34%，显著劣于传统静态分析工具。",
+      "evidence_type": "conflict",
+      "verified": false,
+      "verify_note": "预置示例摘录"
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "G1",
+      "title": "中小团队多 Agent 协同代码审查缺乏混合质量门禁",
+      "gap_type": "scenario",
+      "gap_type_label": "场景与机制缺口",
+      "description": "现有研究缺乏面向中小团队的静态规则与多 Agent 混合门禁实证。",
+      "supporting_card_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "confidence_level": "high"
+    },
+    {
+      "gap_id": "G2",
+      "title": "LLM 缺陷定位缺乏逐行证据锚定的可解释性评测",
+      "gap_type": "method",
+      "gap_type_label": "评测与方法缺口",
+      "description": "现有基准仅看 Top-K 命中率，未评估根因解释的证据忠实度。",
+      "supporting_card_ids": [
+        "E4",
+        "E5"
+      ],
+      "confidence_level": "high"
+    },
+    {
+      "gap_id": "G3",
+      "title": "私有代码库冷启动场景下的轻量级模型上下文压缩",
+      "gap_type": "scenario",
+      "gap_type_label": "特定场景延伸",
+      "description": "通用剪枝已有成熟方案，但私有库冷启动精度退化明显。",
+      "supporting_card_ids": [
+        "E6",
+        "E7"
+      ],
+      "confidence_level": "medium"
+    },
+    {
+      "gap_id": "G4",
+      "title": "纯 Prompt 工程替代静态代码分析工具",
+      "gap_type": "other",
+      "gap_type_label": "伪缺口预警",
+      "description": "已被文献库内实证直接证伪。",
+      "supporting_card_ids": [
+        "E8"
+      ],
+      "confidence_level": "downgraded"
+    }
+  ],
+  "topics": [
+    {
+      "topic_id": "T1",
+      "title_zh": "面向中小型研发团队的多 Agent 协同代码审查与混合质量门禁机制研究",
+      "title_en": "Hybrid Quality-Gate Mechanisms for Multi-Agent Collaborative Code Review in Small-to-Medium R&D Teams",
+      "gap_id": "G1",
+      "gap_type_label": "场景与机制缺口",
+      "confidence": "high",
+      "confidence_label": "🟢 高置信度 · 反证通过",
+      "idea_alignment": "高度契合你的想法：直接将“中小团队 AI 协同开发”转化为具备明确管理抓手（质量门禁 + 返工率控制）的交叉课题。",
+      "research_approach": "结合静态分析硬规则与多 Agent 分级审查，设计人在环路（HITL）质量门禁流程，通过真实中小团队迭代周期对比实验验证交付效率与缺陷率变化。",
+      "card_ids": [
+        "E1",
+        "E2",
+        "E3"
+      ],
+      "counter_check": {
+        "gap_id": "G1",
+        "audit_status": "audited",
+        "counter_found": false,
+        "counter_card_ids": [
+          "E1",
+          "E2"
+        ],
+        "counter_passages": [],
+        "counter_sources": [],
+        "citation_issue": null,
+        "correction_source": null,
+        "correction_note": null,
+        "summary": "反证校验通过：已检索全部 5 篇文献，未发现针对中小团队“静态分析 + Multi-Agent 混合质量门禁”的实证研究，缺口成立。",
+        "detail": "红军 Agent 重点排查了 Wang et al. (2025) 与 Liu et al. (2024)：前者仅聚焦合成基准上的任务完成率，后者仅分析无约束单模型审查的弊端。两者均未提出结合静态规则与人工门禁的协同治理机制，因此维持【高置信度】。",
+        "downgrade_reason": null,
+        "adjusted_scope": null
+      }
+    },
+    {
+      "topic_id": "T2",
+      "title_zh": "基于逐行证据锚定的 LLM 自动化缺陷定位可解释性评估体系研究",
+      "title_en": "Evidence-Grounded Explainability Evaluation for LLM-Based Automated Fault Localization",
+      "gap_id": "G2",
+      "gap_type_label": "评测与方法缺口",
+      "confidence": "high",
+      "confidence_label": "🟢 高置信度 · 反证通过",
+      "idea_alignment": "偏向质量验证与信任建立：适合以构建评测指标体系与对照组实验为主的论文路线。",
+      "research_approach": "构建“定位准确率 × 证据忠实度 × 开发者采纳率”三维评估指标，对比有无原文/代码行锚定约束下的工程师采纳行为。",
+      "card_ids": [
+        "E4",
+        "E5"
+      ],
+      "counter_check": {
+        "gap_id": "G2",
+        "audit_status": "audited",
+        "counter_found": false,
+        "counter_card_ids": [
+          "E4",
+          "E5"
+        ],
+        "counter_passages": [],
+        "counter_sources": [],
+        "citation_issue": null,
+        "correction_source": null,
+        "correction_note": null,
+        "summary": "反证校验通过：现有文献均停留在 Top-K 命中率评测，尚未建立“证据锚定忠实度”量化指标。",
+        "detail": "排查 5 篇上传文献的 Evaluation 章节后确认，目前缺少将代码级证据回溯与开发者采纳率联合建模的评测框架，维持【高置信度】。",
+        "downgrade_reason": null,
+        "adjusted_scope": null
+      }
+    },
+    {
+      "topic_id": "T3",
+      "title_zh": "私有代码库冷启动场景下的轻量级代码模型上下文压缩策略研究",
+      "title_en": "Context Compression Strategies for Lightweight Code LLMs under Proprietary Repository Cold-Start",
+      "gap_id": "G3",
+      "gap_type_label": "特定场景延伸",
+      "confidence": "medium",
+      "confidence_label": "🟡 中置信度 · 已降级为细分场景",
+      "idea_alignment": "聚焦低成本落地：如果团队受限于私有化算力预算，此方向具备较强工程实用价值。",
+      "research_approach": "针对私有代码库冷启动检索精度下降问题，设计基于依赖图谱的动态上下文裁剪算法并在本地小模型上验证。",
+      "card_ids": [
+        "E6",
+        "E7"
+      ],
+      "counter_check": {
+        "gap_id": "G3",
+        "audit_status": "audited",
+        "counter_found": true,
+        "counter_card_ids": [
+          "E6"
+        ],
+        "counter_passages": [],
+        "counter_sources": [],
+        "citation_issue": null,
+        "correction_source": null,
+        "correction_note": null,
+        "summary": "反证提示（已降级）：Chen et al. (2025) 第 8 页已在通用基准解决轻量化剪枝问题，故将原宽泛缺口收缩降级为“私有库冷启动”细分场景。",
+        "detail": "原始候选缺口为“低算力下代码大模型轻量化研究”。红军校验在 Chen_2025_Lightweight_CodeLLM_Pruning.pdf 第 8 页发现已有成熟剪枝方案（显存降 42%），直接做通用轻量化属于重复研究；但该文明确承认私有库冷启动精度下降 21%，因此降级为【中置信度 · 细分场景延伸】。",
+        "downgrade_reason": "通用轻量化剪枝已被解决",
+        "adjusted_scope": "收缩至私有代码库冷启动场景"
+      }
+    },
+    {
+      "topic_id": "T4",
+      "title_zh": "直接利用大模型提示词工程替代传统静态代码分析工具的可行性研究",
+      "title_en": "Replacing Traditional Static Code Analysis Tools via Pure Prompt Engineering",
+      "gap_id": "G4",
+      "gap_type_label": "伪缺口预警",
+      "confidence": "downgraded",
+      "confidence_label": "🔴 反证成立 · 已降级避坑",
+      "idea_alignment": "不建议立项：核心假设已被文献库内已有实证直接证伪。",
+      "research_approach": "建议放弃“替代”叙事，转向 T1 的“混合协同”方向。",
+      "card_ids": [
+        "E8"
+      ],
+      "counter_check": {
+        "gap_id": "G4",
+        "audit_status": "audited",
+        "counter_found": true,
+        "counter_card_ids": [
+          "E8"
+        ],
+        "counter_passages": [],
+        "counter_sources": [],
+        "citation_issue": null,
+        "correction_source": null,
+        "correction_note": null,
+        "summary": "反证成立（强制降级）：Zhang et al. (2024) 第 11 页实证表明纯 Prompt 漏报率高达 34.2%，已明确证伪“替代静态分析”的假设。",
+        "detail": "系统在反证环节检索到 Zhang_2024_Prompt_vs_StaticAnalysis.pdf 第 11 页的核心实验数据（[E8]），直接反驳了该选题前提。依据质量红线，系统自动将其移入【已降级/伪缺口预警区】，避免开题踩坑。",
+        "downgrade_reason": "文献库内已有直接反证数据",
+        "adjusted_scope": null
+      }
+    }
+  ],
+  "all_downgraded": false,
+  "audit_token": null,
+  "audit_rechecks": 0,
+  "audit_retryable_topic_ids": []
+}
