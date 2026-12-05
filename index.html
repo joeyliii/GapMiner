@@ -54,7 +54,7 @@ h1, h2, h3, p, dl, dd, ol, ul, blockquote { margin: 0; }
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip: rect(0,0,0,0); overflow: hidden; white-space: nowrap; border: 0; }
 /* The recovery workspace pairs its files with the live audit readout. */
-.history-panel { margin-bottom:16px; }
+.history-panel { margin-top:18px; scroll-margin-top:18px; }
 .history-head,.history-row,.save-strip,.save-summary { display:flex; align-items:center; gap:12px; }
 .history-head { list-style:none; padding:14px 20px; border-radius:20px; cursor:pointer; }
 .history-head::-webkit-details-marker { display:none; }
@@ -256,6 +256,18 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
 .version { font-family:var(--mono); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .alert-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; border:1px solid var(--line); padding:11px 15px; margin-bottom:14px; border-radius:12px; font-size:13px; overflow-wrap:anywhere; }
 .alert-demo { color:#365a48; background:#e8f2ef; border-color:#d3dfd0; }
+.case-review { padding:clamp(16px,3vw,26px); margin-bottom:16px; overflow-wrap:anywhere; }
+.case-top, .case-original { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.case-top h2 { margin:0; font-size:20px; }
+.case-review p { margin:7px 0 12px; color:var(--secondary); font-size:14px; }
+.case-review summary { cursor:pointer; color:var(--primary); font-weight:650; width:fit-content; padding:6px 0; }
+.case-review ol, .case-review ul { padding-inline-start:1.5rem; margin:4px 0 12px; }
+.case-review li { margin:6px 0; }
+.case-review #caseFileList { max-height:20rem; overflow:auto; padding:4px 12px 4px 1.5rem; }
+.case-review li span { display:block; color:var(--secondary); font-size:13px; }
+.case-original { margin-top:10px; font-size:13px; }
+.case-original [data-error="true"] { color:var(--danger,#973d2d); }
+
 .alert-warn { color:#6d532b; background:#f6f1e5; border-color:#e5d8be; }
 .alert-error { color:#793e34; background:#f8eeea; border-color:#e8d4cb; }
 .view-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; padding:15px 1px 20px; }
@@ -555,7 +567,7 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
         <span class="brand-purpose">学术缺口挖掘助手</span>
       </div>
       <nav class="header-actions" aria-label="工作台操作">
-        <button type="button" class="btn btn-plain" onclick="runDemoMode()" aria-label="⚡ 免 Key 体验 Demo" title="免 Key 体验 Demo"><svg class="icon demo-icon" aria-hidden="true"><use href="#i-play"/></svg><span><span class="demo-extra">免 Key </span>体验 Demo</span></button>
+        <button type="button" class="btn btn-plain" onclick="runDemoMode()" aria-label="⚡ 免 Key 体验 Demo" title="回放 AI 就业文献包的分析过程与结果"><svg class="icon demo-icon" aria-hidden="true"><use href="#i-play"/></svg><span><span class="demo-extra">免 Key </span>体验 Demo</span></button>
         <span class="nav-rule" aria-hidden="true"></span>
         <button type="button" id="headerConfig" class="btn header-config" onclick="openConfigModal()" aria-haspopup="dialog" aria-controls="configModal"><svg class="icon " aria-hidden="true"><use href="#i-settings"/></svg>模型配置<span id="apiStatusLabel">未配置</span></button>
         <button type="button" class="btn btn-icon" onclick="resetAll()" aria-label="重置工作台" title="重置工作台"><svg class="icon " aria-hidden="true"><use href="#i-reset"/></svg></button>
@@ -588,25 +600,6 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
     </div>
 
     <section id="view-input" aria-label="分析输入">
-      <details class="card glass-card history-panel" id="analysisHistory">
-        <summary class="history-head" id="historyToggle">
-          <span class="restore-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
-          <span class="history-caption"><strong>已保存的分析</strong><span class="history-hint" id="historyHint" aria-live="polite">正在读取此浏览器中的记录…</span></span>
-          <span class="history-disclosure" aria-hidden="true"><span class="when-closed">展开</span><span class="when-open">收起</span><svg class="icon icon-sm"><use href="#i-arrow"/></svg></span>
-        </summary>
-        <div class="history-body">
-          <div class="history-tools">
-            <p>新分析完成后会自动保存在此浏览器，点击记录即可重看。升级前导出的报告，也可以选择 Markdown 文件保存到这里。</p>
-            <span id="historyEmpty" class="hidden"><button type="button" class="btn btn-sm" id="historyChooseFiles">选择文献</button></span>
-            <button type="button" class="btn btn-sm" id="historyImport">保存旧版报告</button>
-            <input type="file" id="historyImportFile" class="hidden" accept=".md,.markdown" aria-label="选择已导出的 GapMiner Markdown 报告">
-          </div>
-          <ul class="history-list" id="historyList"></ul>
-          <button type="button" class="text-btn hidden" id="historyMore" aria-controls="historyList" aria-expanded="false"></button>
-          <button type="button" class="btn btn-sm hidden" id="historyRetry">重新读取</button>
-          <p class="history-message" id="historyMessage" role="status"></p>
-        </div>
-      </details>
       <div class="input-grid">
         <section class="card glass-card input-card">
           <div class="section-heading">
@@ -675,6 +668,25 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
           </section>
         </div>
       </details>
+      <details class="card glass-card history-panel" id="analysisHistory">
+        <summary class="history-head" id="historyToggle">
+          <span class="restore-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+          <span class="history-caption"><strong>已保存的分析</strong><span class="history-hint" id="historyHint" aria-live="polite">正在读取此浏览器中的记录…</span></span>
+          <span class="history-disclosure" aria-hidden="true"><span class="when-closed">展开</span><span class="when-open">收起</span><svg class="icon icon-sm"><use href="#i-arrow"/></svg></span>
+        </summary>
+        <div class="history-body">
+          <div class="history-tools">
+            <p>新分析完成后会自动保存在此浏览器，点击记录即可重看。升级前导出的报告，也可以选择 Markdown 文件保存到这里。</p>
+            <span id="historyEmpty" class="hidden"><button type="button" class="btn btn-sm" id="historyChooseFiles">选择文献</button></span>
+            <button type="button" class="btn btn-sm" id="historyImport">保存旧版报告</button>
+            <input type="file" id="historyImportFile" class="hidden" accept=".md,.markdown" aria-label="选择已导出的 GapMiner Markdown 报告">
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+          <button type="button" class="text-btn hidden" id="historyMore" aria-controls="historyList" aria-expanded="false"></button>
+          <button type="button" class="btn btn-sm hidden" id="historyRetry">重新读取</button>
+          <p class="history-message" id="historyMessage" role="status"></p>
+        </div>
+      </details>
     </section>
 
     <section id="view-pipeline" class="hidden" aria-labelledby="pipelineTitle">
@@ -695,9 +707,9 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
         </div>
         <div class="progress-track" id="progressTrack" role="progressbar" aria-label="分析进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
         <dl class="demo-metrics hidden" id="demoMetrics" aria-label="演练实时指标">
-          <div class="demo-metric"><dt>已解析文献</dt><dd><span data-metric="documents">0</span><span class="metric-total">/5</span></dd></div>
+          <div class="demo-metric"><dt>已筛读文献</dt><dd><span data-metric="documents">0</span><span class="metric-total" id="demoDocumentTotal"></span></dd></div>
           <div class="demo-metric"><dt>已核验证据卡</dt><dd data-metric="cards">0</dd></div>
-          <div class="demo-metric metric-warning"><dt>拦截未匹配引句</dt><dd data-metric="rejectedQuotes">0</dd></div>
+          <div class="demo-metric metric-warning"><dt>已核对版本组</dt><dd data-metric="versionPairs">0</dd></div>
           <div class="demo-metric metric-alert"><dt>反证拦截伪缺口</dt><dd data-metric="interceptedGaps">0</dd></div>
         </dl>
         <div class="stage-list" role="list" aria-label="分析阶段">
@@ -741,7 +753,13 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
         </div>
         <p class="history-message" id="relinkStatus" role="status"></p>
       </section>
-      <div id="demoResultNotice" class="alert-banner alert-demo hidden">预置示例结果。上传自己的 PDF 后，可从引文打开对应原页。</div>
+      <section id="demoResultNotice" class="card glass-card case-review hidden" aria-labelledby="caseTitle">
+        <div class="case-top"><h2 id="caseTitle">AI 就业文献案例</h2><span class="mode-badge">免 Key 回放</span></div>
+        <p id="caseScope"></p>
+        <details id="caseMethod"><summary>查看分析过程与选题依据</summary><ol id="caseSteps"></ol></details>
+        <details id="caseMaterials"><summary id="caseMaterialsLabel">查看文献清单</summary><ul id="caseFileList"></ul></details>
+        <div class="case-original"><button type="button" class="btn btn-sm" id="demoRelink">关联案例 ZIP，查看引用原页</button><span id="demoRelinkStatus" role="status"></span></div>
+      </section>
       <section class="ocr-summary hidden" id="restoredScope" aria-label="本次恢复范围">
         <div class="with-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-book"/></svg><strong>本次恢复范围</strong></div>
         <p id="restoredScopeSummary"></p>
@@ -757,7 +775,7 @@ textarea:focus, .form-input:focus { border-color:#467a65; }
       <div id="allDowngradedBanner" class="alert-banner alert-error hidden">本批候选均已降级，各项依据列在降级区。</div>
 
       <dl class="stats" aria-label="分析统计">
-        <div class="stat"><dt>有效文献</dt><dd id="statFiles">0</dd></div>
+        <div class="stat"><dt id="fileCountLabel">有效文献</dt><dd id="statFiles">0</dd></div>
         <div class="stat"><dt id="cardCountLabel">证据卡</dt><dd id="statCards">0</dd></div>
         <div class="stat stat-rec"><dt>推荐选题</dt><dd id="statTopics">0</dd></div>
         <div class="stat"><dt>待核查</dt><dd id="statPending">0</dd></div>
@@ -993,8 +1011,7 @@ async function openSavedAnalysis(id) {
     historyFeedback("historyMessage");
   } catch (err) {
     if (request.signal.aborted) return;
-    switchToView("input");
-    document.getElementById("analysisHistory").open = true;
+    showAnalysisHistory();
     historyFeedback("historyMessage",err.message || "无法打开该记录。",true);
   } finally { if (activeRequest === request) activeRequest = null; }
 }
@@ -1142,13 +1159,15 @@ document.getElementById("historyChooseFiles").onclick = () => {
 function showAnalysisHistory() {
   switchToView("input");
   document.getElementById("analysisHistory").open = true;
-  document.getElementById("historyToggle").focus();
+  document.getElementById("historyToggle").focus({preventScroll:true});
   document.getElementById("analysisHistory").scrollIntoView({block:"start"});
 }
 document.getElementById("showHistory").onclick = showAnalysisHistory;
 document.getElementById("archiveBack").onclick = showAnalysisHistory;
 window.addEventListener("hashchange", openSavedLocation);
-document.getElementById("relinkButton").onclick = () => document.getElementById("relinkFiles").click();
+for (const id of ["relinkButton", "demoRelink"]) {
+  document.getElementById(id).onclick = () => document.getElementById("relinkFiles").click();
+}
 document.getElementById("relinkFiles").onchange = async event => {
   const chosen = Array.from(event.target.files);
   event.target.value = "";
@@ -1157,13 +1176,15 @@ document.getElementById("relinkFiles").onchange = async event => {
   const revision = sourceRevision;
   const originals = result.source_uploads;
   const verified = boundUploads.slice();
-  const button = document.getElementById("relinkButton");
+  const demo = result.mode === "demo";
+  const button = document.getElementById(demo ? "demoRelink" : "relinkButton");
+  const status = demo ? "demoRelinkStatus" : "relinkStatus";
   button.disabled = true;
   try {
     if (!globalThis.crypto?.subtle) throw new Error("请用 localhost 或 HTTPS 打开工作台，以便核对原件内容。");
     let checked = 0;
     for (const file of chosen) {
-      historyFeedback("relinkStatus","正在核对原件 " + (++checked) + " / " + chosen.length + "…");
+      historyFeedback(status,"正在核对原件 " + (++checked) + " / " + chosen.length + "…");
       const slots = originals.map((item,i) => ({item,i})).filter(({item}) => item.size === file.size);
       let matches = [];
       if (slots.length) {
@@ -1178,10 +1199,11 @@ document.getElementById("relinkFiles").onchange = async event => {
       }
     }
     bindResultSources(result, verified);
-    renderSaveStatus(result);
-    historyFeedback("relinkStatus","已关联 " + verified.filter(Boolean).length + " / " + originals.length + " 份原件。可从证据卡打开对应原页。");
+    if (demo) button.classList.add("hidden");
+    else renderSaveStatus(result);
+    historyFeedback(status,"已关联 " + verified.filter(Boolean).length + " / " + originals.length + " 份原件。可从证据卡打开对应原页。");
   } catch (err) {
-    if (sourceRevision === revision && currentResult === result) historyFeedback("relinkStatus",err.message || "无法核对原件。",true);
+    if (sourceRevision === revision && currentResult === result) historyFeedback(status,err.message || "无法核对原件。",true);
   } finally { if (currentResult === result) button.disabled = false; }
 };
 
@@ -1708,48 +1730,33 @@ function fillIdea(text) {
 
 // Times are milliseconds of playback. Pausing also freezes the final reading interval.
 const DEMO_DURATION = 11500;
+// These times control playback only. The reviewed case supplies the counts and evidence.
 const DEMO_FRAMES = [
-  { at:0, stage:1, percent:6, level:"info",
-    log:"启动 Demo 演练模式，载入 5 篇内置英文示例文献，同步拉取演示数据…" },
-  { at:700, stage:1, percent:14, level:"info", counts:{documents:1},
-    log:"[1/5] 解析 Wang_2025_MultiAgent_SE_Workflows.pdf，优先抽取 Abstract / Limitations / Cost Analysis。" },
-  { at:1300, stage:1, percent:20, level:"info", counts:{documents:3},
-    log:"[2/5] 解析 Liu_2024_LLM_CodeReview_Empirical.pdf 和 [3/5] Chen_2025_Lightweight_CodeLLM_Pruning.pdf。" },
-  { at:2000, stage:1, percent:28, level:"ok", counts:{documents:5}, complete:true,
-    log:"[5/5] Patel_2024、Zhang_2024 已读入。全部 5 篇文献清洗完成，保留物理页码 [Page X]。" },
-  { at:2800, stage:2, percent:38, level:"info",
-    log:"逐篇抽取英文逐字引句（Verbatim Quote），按原文顺序连续匹配。" },
-  { at:3700, stage:2, percent:48, level:"ok", counts:{cards:3},
-    log:"已核验 [E1]–[E3]（Wang p.9 / Liu p.7 / Zhang p.12），3 条示例引句全部逐字匹配。" },
-  { at:4600, stage:2, percent:55, level:"warn", counts:{rejectedQuotes:1},
-    log:"[防幻觉拦截] 1 条改写引句在原文中找不到连续匹配，已丢弃（示例相似度 < 92%）。" },
-  { at:5500, stage:2, percent:62, level:"ok", counts:{cards:8}, complete:true,
-    log:"已核验 [E4]–[E8]（Patel p.8 / Liu p.10 / Chen p.8 / Wang p.11 / Zhang p.11），共保留 8 张证据卡。" },
-  { at:6400, stage:3, percent:70, level:"info",
-    log:"结合预设研究想法“面向中小型研发团队的 AI 协同开发与代码评审机制”，开始跨文献聚类。" },
-  { at:7400, stage:3, percent:78, level:"ok", counts:{candidates:4}, complete:true,
-    log:"归纳出 4 个候选缺口（G1–G4），各生成一个参考选题（T1–T4）。" },
-  { at:8300, stage:4, percent:85, level:"info",
-    log:"红军反证 Agent 启动，回查 5 篇示例文献的正文片段，逐一排查反例与已有方案。" },
-  { at:9200, stage:4, percent:90, level:"ok", counts:{recommended:2},
-    log:"[T1][T2] 本批文献中未检出冲突反例，两项选题维持高置信度，进入推荐区。" },
-  { at:10000, stage:4, percent:95, level:"warn", counts:{recommended:3},
-    log:"[T3 收缩降级] Chen_2025 p.8 已有通用剪枝方案，选题收缩为“私有库冷启动”细分场景，以中置信度推荐。" },
-  { at:10800, stage:4, percent:100, level:"red", counts:{interceptedGaps:1}, complete:true,
-    log:"[T4 伪缺口拦截] Zhang_2024 p.11 报告漏报率 34.2%，直接反驳替代静态分析的假设，T4 移入预警区。" }
+  {at:0, stage:1, percent:6, level:"info"}, {at:700, stage:1, percent:14, level:"info"},
+  {at:1300, stage:1, percent:20, level:"info"}, {at:2000, stage:1, percent:28, level:"ok", complete:true},
+  {at:2800, stage:2, percent:38, level:"info"}, {at:3700, stage:2, percent:48, level:"ok"},
+  {at:4600, stage:2, percent:55, level:"warn"}, {at:5500, stage:2, percent:62, level:"ok", complete:true},
+  {at:6400, stage:3, percent:70, level:"info"}, {at:7400, stage:3, percent:78, level:"ok", complete:true},
+  {at:8300, stage:4, percent:85, level:"info"}, {at:9200, stage:4, percent:90, level:"ok"},
+  {at:10000, stage:4, percent:95, level:"warn"}, {at:10800, stage:4, percent:100, level:"red", complete:true}
 ];
 
-function renderDemoFrame(frame) {
+function renderDemoFrame(index, result) {
+  const frame = DEMO_FRAMES[index];
+  const record = result?.case_study.frames[index];
   const completed = frame.complete ? frame.stage : frame.stage - 1;
   updateStageUI(frame.stage, frame.percent, frame.stage, completed);
-  for (const [metric, count] of Object.entries(frame.counts || {})) {
+  for (const [metric, count] of Object.entries(record?.counts || {})) {
     const value = document.querySelector(`[data-metric="${metric}"]`);
+    if (!value) continue;
     value.textContent = String(count);
-    if (metric === "rejectedQuotes" || metric === "interceptedGaps") value.closest(".demo-metric").dataset.hit = "true";
+    if (metric === "versionPairs" || metric === "interceptedGaps") value.closest(".demo-metric").dataset.hit = "true";
   }
   const log = document.getElementById("logConsole");
+  if (!record && index > 0) return;
   const timestamp = (frame.at / 1000).toFixed(1) + "s";
-  log.insertAdjacentHTML("beforeend", `<div class="demo-log-row" data-level="${frame.level}"><span class="log-time">${timestamp}</span><span class="demo-log-level">${frame.level.toUpperCase()}</span><span>${html(frame.log)}</span></div>`);
+  const line = record?.log || "正在打开 AI 就业文献案例，读取分析记录…";
+  log.insertAdjacentHTML("beforeend", `<div class="demo-log-row" data-level="${frame.level}"><span class="log-time">${timestamp}</span><span class="demo-log-level">${frame.level.toUpperCase()}</span><span>${html(line)}</span></div>`);
   log.scrollTop = log.scrollHeight;
 }
 
@@ -1757,7 +1764,7 @@ function advanceDemo(state) {
   if (state !== demoState || state.paused || state.ready) return;
   const elapsed = performance.now() - state.startedAt;
   while (state.nextFrame < DEMO_FRAMES.length && DEMO_FRAMES[state.nextFrame].at <= elapsed) {
-    renderDemoFrame(DEMO_FRAMES[state.nextFrame++]);
+    renderDemoFrame(state.nextFrame++, state.result);
   }
   if (elapsed >= DEMO_DURATION) {
     skipDemo();
@@ -1804,10 +1811,15 @@ async function runDemoMode() {
     if (!res.ok) throw new Error("示例加载失败，请重试。");
     const result = await res.json();
     if (state !== demoState || request.signal.aborted) return;
-    if (result?.mode !== "demo" || !Array.isArray(result.evidence_cards) || !Array.isArray(result.topics)) {
+    if (result?.mode !== "demo" || result.case_study?.frames?.length !== DEMO_FRAMES.length || !Array.isArray(result.evidence_cards) || !Array.isArray(result.topics)) {
       throw new Error("示例结果格式不完整，请重试。");
     }
     state.result = result;
+    document.getElementById("demoDocumentTotal").textContent = "/" + result.total_files;
+    if (!state.ready) {
+      document.getElementById("logConsole").replaceChildren();
+      for (let i = 0; i < state.nextFrame; i++) renderDemoFrame(i, result);
+    }
     finishDemo(state);
   } catch (err) {
     if (state !== demoState || request.signal.aborted) return;
@@ -2111,6 +2123,27 @@ function showRestoredScope(data) {
   details.classList.toggle("hidden", !lines.length);
 }
 
+function renderCaseStudy(data) {
+  const review = data.mode === "demo" && data.case_study;
+  const notice = document.getElementById("demoResultNotice");
+  notice.classList.toggle("hidden", !review);
+  if (!review) return;
+  document.getElementById("caseTitle").textContent = review.title;
+  document.getElementById("caseScope").textContent = review.archive + " · " + review.scope;
+  document.getElementById("caseSteps").innerHTML = review.steps.map(step =>
+    `<li><strong>${html(step.title)}</strong><span>${html(step.description)}</span></li>`).join("");
+  const cited = new Set(data.evidence_cards.map(card => card.file_name));
+  document.getElementById("caseMaterialsLabel").textContent = "查看 " + review.documents.length + " 份文献的筛读清单";
+  document.getElementById("caseFileList").innerHTML = review.documents.map(doc =>
+    `<li><strong>${html(doc.file_name)}</strong><span>${doc.pages} 页 · ${cited.has(doc.file_name) ? "已摘引" : "背景筛读"} · ${html(doc.focus)}</span></li>`).join("");
+  document.getElementById("caseMethod").open = false;
+  document.getElementById("caseMaterials").open = false;
+  const relink = document.getElementById("demoRelink");
+  relink.classList.toggle("hidden", !data.source_uploads?.length);
+  relink.disabled = false;
+  historyFeedback("demoRelinkStatus", "持有原文献包时，可按引文跳到对应 PDF 页。");
+}
+
 function loadResultAndRender(data, files = []) {
   cancelAuditRetry();
   historyFeedback("relinkStatus");
@@ -2124,9 +2157,9 @@ function loadResultAndRender(data, files = []) {
   renderAuditRetry();
   document.getElementById("statFiles").textContent = data.valid_files;
   document.getElementById("statCards").textContent = (data.evidence_cards || []).length;
-  document.getElementById("cardCountLabel").textContent = data.mode === "demo" ? "示例证据卡" : "证据卡";
+  document.getElementById("fileCountLabel").textContent = data.mode === "demo" ? "已筛读文献" : "有效文献";
   document.getElementById("resultsFocus").textContent = data.idea ? `研究想法　${data.idea}` : "本批选题按证据与反证审核结果归类。";
-  document.getElementById("demoResultNotice").classList.toggle("hidden", data.mode !== "demo");
+  renderCaseStudy(data);
   showRestoredScope(data);
   const skipped = data.restore_coverage ? [] : data.skipped_files || [];
   const warnings = data.processing_warnings || [];
@@ -2335,10 +2368,18 @@ function markdownSource(source) {
 function exportMarkdown() {
       if (!currentResult) return;
       let md = `# AI 文献缺口挖掘与选题分析报告\n\n`;
-      md += `- **生成时间**：${new Date().toLocaleString()}\n`;
+      md += `- **${currentResult.mode === "demo" ? "导出时间" : "生成时间"}**：${new Date().toLocaleString()}\n`;
       md += `- **运行模式**：${currentResult.mode}\n`;
       md += `- **初步研究想法**：${currentResult.idea || "（纯文献盲挖）"}\n`;
-      md += `- **有效文献数**：${currentResult.valid_files} 篇\n`;
+      md += `- **${currentResult.mode === "demo" ? "筛读文件数" : "有效文献数"}**：${currentResult.valid_files} 篇\n`;
+      const review = currentResult.mode === "demo" && currentResult.case_study;
+      if (review) {
+        md += "\n## " + review.title + " · 分析过程\n\n";
+        md += review.archive + "。这是预先完成的案例，播放时不调用模型。\n\n" + review.scope + "\n\n";
+        for (const step of review.steps) md += "- **" + step.title + "** " + step.description + "\n";
+        md += "\n### 文献筛读清单\n\n";
+        for (const doc of review.documents) md += "- " + doc.file_name + "（" + doc.pages + " 页） · " + doc.focus + "\n";
+      }
       const coverage = currentResult.restore_coverage;
       if (coverage) {
         md += `- **本次复核范围**：恢复 ${currentResult.valid_files}/${coverage.original_valid_files} 篇文献、${currentResult.evidence_cards.length}/${coverage.original_cards} 张原报告证据卡。结论仅适用于本次核查的材料。\n`;
@@ -2356,7 +2397,7 @@ function exportMarkdown() {
       const reduction = reductionMessage(currentResult.reduction);
       if (reduction) md += "- **综合与反证取证范围**：" + reduction + "\n";
       if (currentResult.ocr_reports?.length) {
-        md += "\n## 扫描件 OCR 识别记录\n\n";
+        md += review ? "\n## 本机 OCR 采样记录\n\n" : "\n## 扫描件 OCR 识别记录\n\n";
         for (const report of currentResult.ocr_reports) {
           md += `### ${report.file_name}\n\n`;
           md += ocrReportLines(report).map(line => "- " + line).join("\n") + "\n\n";
@@ -2462,6 +2503,7 @@ function usesOcr(source) {
 }
 
 function verificationLabel(source) {
+  if (currentResult?.case_study && source.verify_note) return source.verify_note;
   return usesOcr(source) ? OCR_LABEL : (source.verify_note || "已核验");
 }
 
@@ -2477,7 +2519,7 @@ function numberList(pages) {
 function ocrReportLines(report) {
   const lines = [
     `共 ${report.total_pages} 页，抽样页为${numberList(report.sampled_pages)}。`,
-    `实际请求：${numberList(report.requested_pages)}。`,
+    ...(currentResult?.case_study ? [] : [`实际请求：${numberList(report.requested_pages)}。`]),
     `识别成功：${numberList(report.recognized_pages)}。`,
   ];
   if (report.blank_pages?.length) lines.push(`未识别出可辨文字：${numberList(report.blank_pages)}。`);
@@ -2494,7 +2536,9 @@ function renderOcrReports(reports) {
   document.getElementById("ocrDetails").open = false;
   if (!reports.length) return;
   const successful = reports.reduce((sum, r) => sum + (r.recognized_pages?.length || 0), 0);
-  document.getElementById("ocrSummaryLabel").textContent = `扫描件 OCR · ${reports.length} 篇，识别成功 ${successful} 页`;
+  document.getElementById("ocrSummaryLabel").textContent = currentResult?.case_study
+    ? `本机 OCR · ${reports.length} 份采样文献，识别 ${successful} 页`
+    : `扫描件 OCR · ${reports.length} 篇，识别成功 ${successful} 页`;
   const warnings = [...new Set(reports.flatMap(r => (r.issues || []).map(i => i.message)).filter(Boolean))];
   const warning = document.getElementById("ocrWarning");
   warning.textContent = warnings.join("　");
@@ -2558,13 +2602,14 @@ function preparePipeline(demo) {
   delete document.getElementById("view-results").dataset.arrival;
   document.querySelectorAll("[data-metric]").forEach(value => { value.textContent = "0"; });
   document.querySelectorAll(".demo-metric[data-hit]").forEach(metric => { delete metric.dataset.hit; });
+  document.getElementById("demoDocumentTotal").textContent = "";
   setPauseControl(false);
   document.getElementById("pauseDemoButton").disabled = false;
   const skip = document.getElementById("skipDemoButton");
   skip.disabled = false;
   skip.textContent = "跳过演示 →";
-  document.getElementById("pipelineTitle").textContent = demo ? "示例演练" : "正在分析文献";
-  document.getElementById("pipelineDescription").textContent = demo ? "用 11.5 秒回放预置案例，看 5 篇文献如何形成选题，以及反证如何改变结论。" : "可以查看各阶段进度，或取消并返回修改输入。";
+  document.getElementById("pipelineTitle").textContent = demo ? "AI 就业文献案例回放" : "正在分析文献";
+  document.getElementById("pipelineDescription").textContent = demo ? "用 11.5 秒回看这批文献的真实分析记录。播放时无需上传文件或调用模型。" : "可以查看各阶段进度，或取消并返回修改输入。";
   document.getElementById("logConsole").replaceChildren();
   updateStageUI(0, 0, 1);
   switchToView("pipeline");
@@ -2604,7 +2649,6 @@ function skipDemo() {
 
 function bindResultSources(data, files) {
   clearSourceUrls();
-  if (data.mode !== "live") return;
   boundUploads = files.slice();
   const sources = data.document_sources?.length ? data.document_sources : files.flatMap((f, i) => f ? [{
     file_name: data.document_names?.[i] ?? f.name, upload_index: i, member_indices: []
