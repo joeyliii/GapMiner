@@ -93,11 +93,11 @@ async function fingerprintFiles(files, signal) {
   return inputs;
 }
 
-async function persistNew(result, context, kind, identity, uploads) {
+async function persistNew(result, context, kind, identity, uploads, projectId) {
   const created = new Date().toISOString();
   const id = crypto.randomUUID();
   const saved = {...result, history_id:id, saved_at:created, source_uploads:uploads};
-  const record = {id, kind, identity, created, result:saved, context,
+  const record = {id, kind, identity, created, project_id:projectId, result:saved, context,
     title:(saved.idea?.trim() || uploads[0].name).slice(0,180)};
   if (saved.audit_token) record.token = saved.audit_token;
   try {
@@ -148,7 +148,7 @@ async function analyze(kind, init) {
           const previous = await byIdentity(identity);
           if (previous) return {...previous.result, history_reused:true};
           const completed = await runWorker(o, files, signal, emit);
-          return persistNew(completed.result, completed.context, kind, identity, uploads);
+          return persistNew(completed.result, completed.context, kind, identity, uploads, form.get("project_id"));
         }).then(result => emit("result", result)).catch(err => {
           emit("error", {code:"ANALYSIS_ERROR",message:err.message,...err.details});
         }).finally(() => {

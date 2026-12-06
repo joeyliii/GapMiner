@@ -48,7 +48,7 @@ function summary(record) {
     valid_files:r.valid_files, cards:r.evidence_cards.length, topics:r.topics.length,
     pending:r.topics.filter(t => t.confidence === "unverified").length
   };
-  return {id:record.id, kind:record.kind, title:record.title, created_at:record.created,
+  return {id:record.id, kind:record.kind, title:record.title, created_at:record.created, project_id:record.project_id,
           saved_at:r.saved_at, ...counts};
 }
 
